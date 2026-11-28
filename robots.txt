@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /c/
+Disallow: /new/
+Disallow: /admin.html
 
 Sitemap: https://amimar.app/sitemap.xml
