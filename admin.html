@@ -614,7 +614,8 @@ small.cu{color:var(--green)!important;font-weight:700}
       if (/not allowed/.test(m)) throw new Error('هذا الحساب لا يملك صلاحية الإدارة');
       if (/still subscribed/.test(m)) throw new Error('اشتراكه ما زال سارياً، فلا تُحذف بياناته');
       if (/own account/.test(m)) throw new Error('لا يمكن حذف بيانات حسابك أنت');
-      if (/Could not find|does not exist/.test(m)) throw new Error('شغّل ملفات SQL حتى v19 في Supabase أولاً');
+      // a missing function / column: say which one (the server's own words), so the right SQL file is run
+      if (/Could not find|does not exist/.test(m)) throw new Error('ينقص شيء في قاعدة البيانات (' + name + '): ' + m.slice(0, 220));
       throw new Error(m || 'تعذّر الاتصال بالخادم');
     }
     return j;
