@@ -507,6 +507,19 @@ small.cu{color:var(--green)!important;font-weight:700}
         <div class="sh"><h2>سجل الإدارة</h2></div>
         <div class="profit"><small id="logSub">رموز خاطئة · آخر 24 ساعة</small><b id="logN">—</b><button class="btn b-line sm" id="logOpen">عرض السجل</button></div>
       </section>
+      <section class="card">
+        <div class="sh"><h2>أيقونة التطبيق</h2></div>
+        <div class="profit"><small id="iconSub">أيقونة المناسبات على الموبايلات</small>
+          <select id="iconMode" aria-label="أيقونة المناسبات">
+            <option value="auto">حسب التاريخ (تلقائياً)</option>
+            <option value="off">الأيقونة العادية دائماً</option>
+            <option value="Ramadan">رمضان للجميع</option>
+            <option value="Eid">العيد للجميع</option>
+            <option value="Hijri">رأس السنة الهجرية للجميع</option>
+            <option value="Liberation">عيد التحرير للجميع</option>
+          </select>
+          <button class="btn b-line sm" id="iconSave">حفظ</button></div>
+      </section>
       </div>
     </div>
   </div>
@@ -719,6 +732,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   $('mfaBack').addEventListener('click', signOut);
 
   // ---- data ----
+  let iconMode = 'auto', iconOk = false;
   let loading = false, counts = [], profitSince = null, profitOk = false, devices = [], devOk = false, errs = [], errOk = false, logs = [], logOk = false;
   async function load() {
     if (loading) return; loading = true; $('reload').disabled = true;
@@ -736,6 +750,7 @@ small.cu{color:var(--green)!important;font-weight:700}
       try { profitSince = await rpc('amimar_admin_profit_since'); profitOk = true; } catch (e) { profitSince = null; profitOk = false; }
       try { errs = await rpc('amimar_admin_errors', { p_days: 30 }) || []; errOk = true; } catch (e) { errs = []; errOk = false; }
       try { logs = await rpc('amimar_admin_log_list', { p_limit: 300 }) || []; logOk = true; } catch (e) { logs = []; logOk = false; }
+      try { iconMode = (await rpc('amimar_season_icon')) || 'auto'; iconOk = true; } catch (e) { iconMode = 'auto'; iconOk = false; }
       try { staffRows = await rpc('amimar_admin_staff') || []; staffErr = ''; }
       catch (e) { staffRows = []; staffErr = /SQL/.test(e.message) ? 'شغّل ملف SQL v25 في Supabase لتفعيل حسابات الموظفين' : e.message; }
       pays = [...pays].sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)));
@@ -914,7 +929,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   const empOf = (email) => { const c = counts.find((x) => low(x.email) === low(email)); return c ? Number(c.employees) : null; };
   const matches = (r) => { const q = $('q').value.trim().toLowerCase(); return !q || [r.email, r.business, r.country].some((v) => low(v).includes(q)); };
 
-  function renderAll() { drawGroups(); drawCloud(); drawProfit(); drawErrs(); drawLog(); drawForm(); if (dr) drawDrawer(); if (errOpenNow) drawErrList(); if (logOpenNow) drawLogList(); }
+  function renderAll() { drawGroups(); drawCloud(); drawProfit(); drawIcon(); drawErrs(); drawLog(); drawForm(); if (dr) drawDrawer(); if (errOpenNow) drawErrList(); if (logOpenNow) drawLogList(); }
 
   function drawGroups() {
     $('cTot').textContent = String(rows.length);
@@ -1121,6 +1136,18 @@ small.cu{color:var(--green)!important;font-weight:700}
     catch (e) { toast(e.message, false); }
   });
 
+  // ---- the occasion icon on the phones (v47): by the date, never, or one icon for everybody ----
+  function drawIcon() {
+    const sel = $('iconMode'), b = $('iconSave');
+    sel.value = iconMode; sel.disabled = !iconOk; b.classList.toggle('hide', !iconOk);
+    $('iconSub').textContent = iconOk ? 'أيقونة المناسبات على الموبايلات' : 'شغّل ملف SQL v47 في Supabase لتفعيل هذا القسم';
+  }
+  $('iconSave').addEventListener('click', async () => {
+    const v = $('iconMode').value;
+    try { await rpc('amimar_admin_set_season_icon', { p_mode: v }); iconMode = v; drawIcon(); toast('تم حفظ أيقونة التطبيق ✓ (تصل للموبايلات خلال ساعات)', true); }
+    catch (e) { toast(e.message, false); }
+  });
+
   // =====================================================================
   // error reports from the phones and computers (v32)
   // =====================================================================
@@ -1173,7 +1200,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   // ---- management log (amimar_mobile_v42.sql) ----
   const ACT = { activate: 'تفعيل اشتراك', activate_days: 'تفعيل بالأيام', add_payment: 'إضافة دفعة', cancel: 'إلغاء اشتراك',
     clear_errors: 'مسح قائمة الأعطال', delete_payment: 'حذف دفعة', free_devices: 'تحرير الأجهزة', mark_warned: 'تعليم بأنه نُبِّه',
-    set_country: 'تغيير البلد', set_profit_since: 'بدء الأرباح من جديد', set_seats: 'تغيير عدد المستخدمين', set_storage: 'تغيير المساحة',
+    set_country: 'تغيير البلد', set_profit_since: 'بدء الأرباح من جديد', set_season_icon: 'أيقونة التطبيق', set_seats: 'تغيير عدد المستخدمين', set_storage: 'تغيير المساحة',
     wipe_data: 'مسح بيانات حساب', code_wrong: 'رمز دخول خاطئ', code_locked: 'قفل بعد محاولات خاطئة', code_ok: 'رمز دخول صحيح', login: 'دخول إلى الصفحة' };
   const LKEY = { email: 'الحساب', plan_kind: 'الخطة', months: 'الأشهر', days: 'الأيام', max_employees: 'الموظفون', amount: 'المبلغ',
     currency: 'العملة', note: 'ملاحظة', id: 'الرقم', code: 'البلد', date: 'التاريخ', seats: 'المستخدمون', kind: 'النوع', mb: 'ميغابايت' };
