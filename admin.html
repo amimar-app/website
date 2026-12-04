@@ -338,6 +338,9 @@ small.cu{color:var(--green)!important;font-weight:700}
 .er details{margin-top:8px}.er summary{cursor:pointer;font-size:12.5px;color:var(--green);font-weight:800}
 .er pre{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;font-size:11.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:220px;overflow:auto;margin:6px 0 0}
 .app-p{color:#1E8A5E}.app-d{color:#2563EB}
+.agrp{font-weight:900;font-size:14px;margin:10px 0 2px;display:flex;justify-content:space-between;align-items:baseline}
+.agrp small{color:var(--muted);font-weight:700;font-size:12px}
+.agrp.hot{color:#B45309}
 .profit{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .profit small{display:block;color:var(--muted);font-size:12.5px;font-weight:700}
 .profit b{display:block;font-size:22px;font-weight:900;color:var(--green);direction:ltr;text-align:right}
@@ -508,6 +511,10 @@ small.cu{color:var(--green)!important;font-weight:700}
         <div class="profit"><small id="logSub">رموز خاطئة · آخر 24 ساعة</small><b id="logN">—</b><button class="btn b-line sm" id="logOpen">عرض السجل</button></div>
       </section>
       <section class="card">
+        <div class="sh"><h2>النشاط</h2></div>
+        <div class="profit"><small id="actSub">مشتركون يستخدمون التطبيق · آخر 30 يوماً</small><b id="actN">—</b><button class="btn b-line sm" id="actOpen">عرض التفاصيل</button></div>
+      </section>
+      <section class="card">
         <div class="sh"><h2>أيقونة التطبيق</h2></div>
         <div class="profit"><small id="iconSub">أيقونة المناسبات على الموبايلات</small>
           <select id="iconMode" aria-label="أيقونة المناسبات">
@@ -552,6 +559,13 @@ small.cu{color:var(--green)!important;font-weight:700}
     <button class="x" id="eClose" aria-label="إغلاق">✕</button>
   </div>
   <div class="db"><div id="errList" class="errs"></div></div>
+</aside>
+<aside class="drawer hide" id="actDrawer" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <div class="dh">
+    <div class="tx"><b id="aTitle">النشاط</b><small>آخر مرة فُتح فيها التطبيق على الهاتف أو الحاسوب، حسب حالة الاشتراك</small></div>
+    <button class="x" id="aClose" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="db"><div id="actList" class="errs"></div></div>
 </aside>
 <aside class="drawer hide" id="logDrawer" role="dialog" aria-modal="true" aria-labelledby="lTitle">
   <div class="dh">
@@ -733,6 +747,7 @@ small.cu{color:var(--green)!important;font-weight:700}
 
   // ---- data ----
   let iconMode = 'auto', iconOk = false;
+  let acts = [], actOk = false;
   let loading = false, counts = [], profitSince = null, profitOk = false, devices = [], devOk = false, errs = [], errOk = false, logs = [], logOk = false;
   async function load() {
     if (loading) return; loading = true; $('reload').disabled = true;
@@ -751,6 +766,7 @@ small.cu{color:var(--green)!important;font-weight:700}
       try { errs = await rpc('amimar_admin_errors', { p_days: 30 }) || []; errOk = true; } catch (e) { errs = []; errOk = false; }
       try { logs = await rpc('amimar_admin_log_list', { p_limit: 300 }) || []; logOk = true; } catch (e) { logs = []; logOk = false; }
       try { iconMode = (await rpc('amimar_season_icon')) || 'auto'; iconOk = true; } catch (e) { iconMode = 'auto'; iconOk = false; }
+      try { acts = await rpc('amimar_admin_activity') || []; actOk = true; } catch (e) { acts = []; actOk = false; }
       try { staffRows = await rpc('amimar_admin_staff') || []; staffErr = ''; }
       catch (e) { staffRows = []; staffErr = /SQL/.test(e.message) ? 'شغّل ملف SQL v25 في Supabase لتفعيل حسابات الموظفين' : e.message; }
       pays = [...pays].sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)));
@@ -929,7 +945,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   const empOf = (email) => { const c = counts.find((x) => low(x.email) === low(email)); return c ? Number(c.employees) : null; };
   const matches = (r) => { const q = $('q').value.trim().toLowerCase(); return !q || [r.email, r.business, r.country].some((v) => low(v).includes(q)); };
 
-  function renderAll() { drawGroups(); drawCloud(); drawProfit(); drawIcon(); drawErrs(); drawLog(); drawForm(); if (dr) drawDrawer(); if (errOpenNow) drawErrList(); if (logOpenNow) drawLogList(); }
+  function renderAll() { drawGroups(); drawCloud(); drawProfit(); drawIcon(); drawAct(); drawErrs(); drawLog(); drawForm(); if (dr) drawDrawer(); if (errOpenNow) drawErrList(); if (logOpenNow) drawLogList(); if (actOpenNow) drawActList(); }
 
   function drawGroups() {
     $('cTot').textContent = String(rows.length);
@@ -1147,6 +1163,69 @@ small.cu{color:var(--green)!important;font-weight:700}
     try { await rpc('amimar_admin_set_season_icon', { p_mode: v }); iconMode = v; drawIcon(); toast('تم حفظ أيقونة التطبيق ✓ (تصل للموبايلات خلال ساعات)', true); }
     catch (e) { toast(e.message, false); }
   });
+
+  // ---- activity (v49): who still opens the app, by subscription ----
+  const DAY = 864e5;
+  const isLive = (a) => a.state === 'active' || a.state === 'trial';
+  const used = (a, days) => a.last_seen && (Date.now() - new Date(a.last_seen).getTime()) <= days * DAY;
+  const actAgo = (t) => {
+    if (!t) return 'لم يفتحه بعد';
+    const d = Math.floor((Date.now() - new Date(t).getTime()) / DAY);
+    return d <= 0 ? 'اليوم' : d === 1 ? 'أمس' : d === 2 ? 'قبل يومين' : d <= 10 ? `قبل ${d} أيام` : `قبل ${d} يوماً`;
+  };
+  function actGroups() {
+    return [
+      { key: 'use', title: 'يستخدمون التطبيق', hint: 'اشتراك ساري · فتحوه آخر 30 يوماً', list: acts.filter((a) => isLive(a) && used(a, 30)) },
+      { key: 'idle', title: 'مشتركون لا يستخدمونه', hint: 'اشتراك ساري · لم يفتحوه منذ 30 يوماً', list: acts.filter((a) => isLive(a) && !used(a, 30)) },
+      { key: 'back', title: 'انتهى اشتراكهم وما زالوا يفتحونه', hint: 'الأقرب إلى التجديد · آخر 30 يوماً', hot: true, list: acts.filter((a) => !isLive(a) && used(a, 30)) },
+      { key: 'gone', title: 'انتهى اشتراكهم وتركوه', hint: 'لم يفتحوه منذ 30 يوماً', list: acts.filter((a) => !isLive(a) && !used(a, 30)) },
+    ];
+  }
+  function drawAct() {
+    const n = $('actN'), b = $('actOpen');
+    if (!actOk) { n.textContent = '—'; $('actSub').textContent = 'شغّل ملف SQL v49 لتفعيل النشاط'; b.classList.add('hide'); return; }
+    const g = actGroups(), week = acts.filter((a) => isLive(a) && used(a, 7)).length;
+    n.textContent = String(g[0].list.length);
+    $('actSub').textContent = `يستخدمونه آخر 30 يوماً · هذا الأسبوع ${week} · انتهى اشتراكهم ويفتحونه ${g[2].list.length}`;
+    b.classList.toggle('hide', !acts.length);
+  }
+  function drawActList() {
+    const box = $('actList'); box.textContent = '';
+    for (const g of actGroups()) {
+      const h = el('div', 'agrp' + (g.hot ? ' hot' : ''));
+      h.append(el('span', '', `${g.title} (${g.list.length})`), el('small', '', g.hint));
+      box.append(h);
+      if (!g.list.length) { box.append(el('div', 'empty', 'لا أحد')); continue; }
+      for (const a of g.list) {
+        const c = el('div', 'er');
+        const top = el('div', 'meta'); top.style.marginTop = '0';
+        const who = el('b', '', a.email || ''); who.style.color = 'var(--ink)'; top.append(who);
+        if (a.business) top.append(el('span', '', a.business));
+        c.append(top);
+        const m = el('div', 'meta');
+        m.append(el('span', '', 'آخر مرة: ' + actAgo(a.last_seen)));
+        if (a.phone_seen) m.append(el('b', 'app-p', 'الهاتف ' + actAgo(a.phone_seen)));
+        if (a.desktop_seen) m.append(el('b', 'app-d', 'الحاسوب ' + actAgo(a.desktop_seen)));
+        if (a.ends) { const v = el('span', '', isLive(a) ? 'ينتهي ' : 'انتهى '); v.append(el('b', '', iso(a.ends))); m.append(v); }
+        c.append(m);
+        if (g.key === 'back' && a.email) {
+          const mail = el('a', 'btn b-line sm', 'مراسلة للتجديد');
+          mail.href = 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('تجديد اشتراكك في Amimar')
+            + '&body=' + encodeURIComponent('مرحباً،\nلاحظنا أن اشتراكك في Amimar قد انتهى، وأنك ما زلت تستخدم التطبيق.\nيسعدنا أن نجدّد لك الاشتراك، يكفي أن تردّ على هذه الرسالة.\n\nفريق Amimar');
+          mail.style.marginTop = '8px'; mail.style.display = 'inline-block'; mail.style.textDecoration = 'none';
+          c.append(mail);
+        }
+        box.append(c);
+      }
+    }
+  }
+  let actOpenNow = false, actFocus = null;
+  function openAct() { actFocus = document.activeElement; actOpenNow = true; drawActList(); $('scrim').classList.remove('hide'); $('actDrawer').classList.remove('hide'); document.body.classList.add('lock'); $('aClose').focus(); }
+  function closeAct() { if (!actOpenNow) return; actOpenNow = false; $('actDrawer').classList.add('hide'); if (!dr) { $('scrim').classList.add('hide'); document.body.classList.remove('lock'); } if (actFocus && document.contains(actFocus)) try { actFocus.focus(); } catch {} }
+  $('actOpen').addEventListener('click', openAct);
+  $('aClose').addEventListener('click', closeAct);
+  $('scrim').addEventListener('click', closeAct);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && actOpenNow) closeAct(); });
 
   // =====================================================================
   // error reports from the phones and computers (v32)
