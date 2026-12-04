@@ -338,9 +338,22 @@ small.cu{color:var(--green)!important;font-weight:700}
 .er details{margin-top:8px}.er summary{cursor:pointer;font-size:12.5px;color:var(--green);font-weight:800}
 .er pre{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;font-size:11.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:220px;overflow:auto;margin:6px 0 0}
 .app-p{color:#1E8A5E}.app-d{color:#2563EB}
-.agrp{font-weight:900;font-size:14px;margin:10px 0 2px;display:flex;justify-content:space-between;align-items:baseline}
-.agrp small{color:var(--muted);font-weight:700;font-size:12px}
-.agrp.hot{color:#B45309}
+.atiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.atile{border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;text-align:start;cursor:pointer;font:inherit;color:var(--ink)}
+.atile b{display:block;font-size:24px;font-weight:900;line-height:1.1}
+.atile span{display:block;font-size:13px;font-weight:800;margin-top:2px}
+.atile small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.atile.on{border-width:2px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 12%,transparent)}
+.t-use b{color:#1E8A5E}.t-idle b{color:#6B7280}.t-back b{color:#B45309}.t-gone b{color:#B91C1C}
+.t-use.on{border-color:#1E8A5E}.t-idle.on{border-color:#6B7280}.t-back.on{border-color:#B45309}.t-gone.on{border-color:#B91C1C}
+.ahint{font-size:12.5px;color:var(--muted);font-weight:700;margin:0 2px 8px}
+.arow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 2px}
+.arow .who{font-weight:800;font-size:14px;direction:ltr;text-align:right;word-break:break-all}
+.arow .biz{font-size:12px;color:var(--muted)}
+.arow .when{font-weight:800;font-size:13px;text-align:end;white-space:nowrap}
+.arow .when small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.arow .sub{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.chip{font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;background:var(--card);border:1px solid var(--line)}
 .profit{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .profit small{display:block;color:var(--muted);font-size:12.5px;font-weight:700}
 .profit b{display:block;font-size:22px;font-weight:900;color:var(--green);direction:ltr;text-align:right}
@@ -1175,10 +1188,10 @@ small.cu{color:var(--green)!important;font-weight:700}
   };
   function actGroups() {
     return [
-      { key: 'use', title: 'يستخدمون التطبيق', hint: 'اشتراك ساري · فتحوه آخر 30 يوماً', list: acts.filter((a) => isLive(a) && used(a, 30)) },
-      { key: 'idle', title: 'مشتركون لا يستخدمونه', hint: 'اشتراك ساري · لم يفتحوه منذ 30 يوماً', list: acts.filter((a) => isLive(a) && !used(a, 30)) },
-      { key: 'back', title: 'انتهى اشتراكهم وما زالوا يفتحونه', hint: 'الأقرب إلى التجديد · آخر 30 يوماً', hot: true, list: acts.filter((a) => !isLive(a) && used(a, 30)) },
-      { key: 'gone', title: 'انتهى اشتراكهم وتركوه', hint: 'لم يفتحوه منذ 30 يوماً', list: acts.filter((a) => !isLive(a) && !used(a, 30)) },
+      { key: 'use', title: 'يستخدمونه', short: 'اشتراك ساري', hint: 'اشتراكهم ساري، وفتحوا التطبيق خلال آخر 30 يوماً. الأحدث أولاً.', list: acts.filter((a) => isLive(a) && used(a, 30)) },
+      { key: 'idle', title: 'لا يستخدمونه', short: 'اشتراك ساري', hint: 'اشتراكهم ساري، لكنهم لم يفتحوا التطبيق منذ أكثر من 30 يوماً. اطمئن عليهم.', list: acts.filter((a) => isLive(a) && !used(a, 30)) },
+      { key: 'back', title: 'انتهى ويفتحونه', short: 'الأقرب للتجديد', hint: 'انتهى اشتراكهم، وما زالوا يفتحون التطبيق خلال آخر 30 يوماً. راسلهم للتجديد.', hot: true, list: acts.filter((a) => !isLive(a) && used(a, 30)) },
+      { key: 'gone', title: 'تركوه', short: 'انتهى الاشتراك', hint: 'انتهى اشتراكهم، ولم يفتحوا التطبيق منذ أكثر من 30 يوماً.', list: acts.filter((a) => !isLive(a) && !used(a, 30)) },
     ];
   }
   function drawAct() {
@@ -1189,34 +1202,41 @@ small.cu{color:var(--green)!important;font-weight:700}
     $('actSub').textContent = `يستخدمونه آخر 30 يوماً · هذا الأسبوع ${week} · انتهى اشتراكهم ويفتحونه ${g[2].list.length}`;
     b.classList.toggle('hide', !acts.length);
   }
+  let actPick = 'use';
   function drawActList() {
     const box = $('actList'); box.textContent = '';
-    for (const g of actGroups()) {
-      const h = el('div', 'agrp' + (g.hot ? ' hot' : ''));
-      h.append(el('span', '', `${g.title} (${g.list.length})`), el('small', '', g.hint));
-      box.append(h);
-      if (!g.list.length) { box.append(el('div', 'empty', 'لا أحد')); continue; }
-      for (const a of g.list) {
-        const c = el('div', 'er');
-        const top = el('div', 'meta'); top.style.marginTop = '0';
-        const who = el('b', '', a.email || ''); who.style.color = 'var(--ink)'; top.append(who);
-        if (a.business) top.append(el('span', '', a.business));
-        c.append(top);
-        const m = el('div', 'meta');
-        m.append(el('span', '', 'آخر مرة: ' + actAgo(a.last_seen)));
-        if (a.phone_seen) m.append(el('b', 'app-p', 'الهاتف ' + actAgo(a.phone_seen)));
-        if (a.desktop_seen) m.append(el('b', 'app-d', 'الحاسوب ' + actAgo(a.desktop_seen)));
-        if (a.ends) { const v = el('span', '', isLive(a) ? 'ينتهي ' : 'انتهى '); v.append(el('b', '', iso(a.ends))); m.append(v); }
-        c.append(m);
-        if (g.key === 'back' && a.email) {
-          const mail = el('a', 'btn b-line sm', 'مراسلة للتجديد');
-          mail.href = 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('تجديد اشتراكك في Amimar')
-            + '&body=' + encodeURIComponent('مرحباً،\nلاحظنا أن اشتراكك في Amimar قد انتهى، وأنك ما زلت تستخدم التطبيق.\nيسعدنا أن نجدّد لك الاشتراك، يكفي أن تردّ على هذه الرسالة.\n\nفريق Amimar');
-          mail.style.marginTop = '8px'; mail.style.display = 'inline-block'; mail.style.textDecoration = 'none';
-          c.append(mail);
-        }
-        box.append(c);
+    const groups = actGroups();
+    // four boxes at the top: one per group, the chosen one is shown below
+    const tiles = el('div', 'atiles');
+    for (const g of groups) {
+      const t = el('button', 'atile t-' + g.key + (g.key === actPick ? ' on' : ''));
+      t.type = 'button';
+      t.append(el('b', '', String(g.list.length)), el('span', '', g.title), el('small', '', g.short));
+      t.addEventListener('click', () => { actPick = g.key; drawActList(); });
+      tiles.append(t);
+    }
+    box.append(tiles);
+    const g = groups.find((x) => x.key === actPick) || groups[0];
+    box.append(el('div', 'ahint', g.hint));
+    if (!g.list.length) { box.append(el('div', 'empty', 'لا أحد في هذه المجموعة')); return; }
+    for (const a of g.list) {
+      const r = el('div', 'arow');
+      const who = el('div', ''); who.append(el('div', 'who', a.email || '')); if (a.business) who.append(el('div', 'biz', a.business));
+      const when = el('div', 'when'); when.append(el('small', '', 'آخر مرة'), el('div', '', actAgo(a.last_seen)));
+      r.append(who, when);
+      const sub = el('div', 'sub');
+      if (a.phone_seen) sub.append(el('span', 'chip app-p', 'الهاتف'));
+      if (a.desktop_seen) sub.append(el('span', 'chip app-d', 'الحاسوب'));
+      if (a.ends) { const v = el('span', '', isLive(a) ? 'الاشتراك ينتهي ' : 'الاشتراك انتهى '); v.append(el('b', '', iso(a.ends))); sub.append(v); }
+      r.append(sub);
+      if (g.key === 'back' && a.email) {
+        const mail = el('a', 'btn b-line sm', 'مراسلة للتجديد');
+        mail.href = 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('تجديد اشتراكك في Amimar')
+          + '&body=' + encodeURIComponent('مرحباً،\nلاحظنا أن اشتراكك في Amimar قد انتهى، وأنك ما زلت تستخدم التطبيق.\nيسعدنا أن نجدّد لك الاشتراك، يكفي أن تردّ على هذه الرسالة.\n\nفريق Amimar');
+        mail.style.cssText = 'grid-column:1/-1;justify-self:start;margin-top:4px;text-decoration:none';
+        r.append(mail);
       }
+      box.append(r);
     }
   }
   let actOpenNow = false, actFocus = null;
