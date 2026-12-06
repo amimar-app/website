@@ -649,7 +649,7 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   ftabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showCat(b.dataset.cat); });
   showCat('s');
 
-  const shots = [['home', 'Home'], ['invoices', 'Invoices'], ['stock', 'Stock'], ['profits', 'Profit'], ['payroll', 'Payroll']];
+  const shots = [['home', 'Home'], ['cashier', 'Point of sale'], ['invoices', 'Invoices'], ['stock', 'Stock'], ['profits', 'Profit'], ['payroll', 'Payroll'], ['assistant', 'Smart assistant']];
   const gal = document.getElementById('gallery');
   gal.innerHTML = shots.map(([f, t]) => `<figure><picture><source srcset="../img/en/${f}.webp" type="image/webp"><img src="../img/en/${f}.jpg" width="720" height="1280" alt="${t} screen in the Amimar app" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
   document.querySelectorAll('.shots-nav button').forEach((b) => b.addEventListener('click', () => {

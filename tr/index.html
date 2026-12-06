@@ -649,7 +649,7 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   ftabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showCat(b.dataset.cat); });
   showCat('s');
 
-  const shots = [['home', 'Ana sayfa'], ['invoices', 'Faturalar'], ['stock', 'Stok'], ['profits', 'Kâr'], ['payroll', 'Maaşlar']];
+  const shots = [['home', 'Ana sayfa'], ['cashier', 'Kasa'], ['invoices', 'Faturalar'], ['stock', 'Stok'], ['profits', 'Kâr'], ['payroll', 'Maaşlar'], ['assistant', 'Akıllı asistan']];
   const gal = document.getElementById('gallery');
   gal.innerHTML = shots.map(([f, t]) => `<figure><picture><source srcset="../img/tr/${f}.webp" type="image/webp"><img src="../img/tr/${f}.jpg" width="720" height="1280" alt="Amimar uygulamasında ${t} ekranı" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
   document.querySelectorAll('.shots-nav button').forEach((b) => b.addEventListener('click', () => {
