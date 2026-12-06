@@ -7,7 +7,7 @@
 <meta name="description" content="Amimar: her işletme için bilgisayar ve telefonda muhasebe ve yönetim programı: kasa, fatura, stok, parmak izi ve maaş, iki cihaz arasında eşitli.">
 <meta property="og:title" content="Amimar · İşletmeniz avucunuzda">
 <meta property="og:description" content="Bilgisayar ve telefon, aynı rakamlar, nerede olursanız olun.">
-<meta property="og:image" content="https://amimar.app/img/cover.jpg">
+<meta property="og:image" content="https://amimar.app/img/tr/cover.jpg">
 <link rel="alternate" hreflang="ar" href="https://amimar.app/">
 <link rel="alternate" hreflang="tr" href="https://amimar.app/tr/">
 <link rel="alternate" hreflang="en" href="https://amimar.app/en/">
@@ -442,7 +442,7 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
         <li><span class="n">3</span><div><h3>Telefonunuzdan takip edip karar verirsiniz</h3><p>Günün satışları, müşteri borçları, azalan ürünler ve gelen çalışanlar. Görev hatırlatmaları uygulama kapalıyken de gelir.</p></div></li>
       </ol>
     </div>
-    <figure class="syncpic" style="margin:0"><picture><source srcset="../img/sync.webp" type="image/webp"><img src="../img/sync.jpg" width="720" height="1280" alt="Bilgisayardaki gösterge paneli ve telefondaki ana sayfa, aynı rakamlarla" loading="lazy"></picture></figure>
+    <figure class="syncpic" style="margin:0"><picture><source srcset="../img/tr/sync.webp" type="image/webp"><img src="../img/tr/sync.jpg" width="720" height="1280" alt="Bilgisayardaki gösterge paneli ve telefondaki ana sayfa, aynı rakamlarla" loading="lazy"></picture></figure>
   </div>
 </section>
 
@@ -649,9 +649,9 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   ftabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showCat(b.dataset.cat); });
   showCat('s');
 
-  const shots = [['home', 'Ana sayfa'], ['cashier', 'Kasa'], ['invoices', 'Faturalar'], ['stock', 'Stok'], ['profits', 'Kâr'], ['payroll', 'Maaşlar'], ['assistant', 'Akıllı asistan']];
+  const shots = [['home', 'Ana sayfa'], ['invoices', 'Faturalar'], ['stock', 'Stok'], ['profits', 'Kâr'], ['payroll', 'Maaşlar']];
   const gal = document.getElementById('gallery');
-  gal.innerHTML = shots.map(([f, t]) => `<figure><picture><source srcset="../img/${f}.webp" type="image/webp"><img src="../img/${f}.jpg" width="720" height="1280" alt="Amimar uygulamasında ${t} ekranı" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
+  gal.innerHTML = shots.map(([f, t]) => `<figure><picture><source srcset="../img/tr/${f}.webp" type="image/webp"><img src="../img/tr/${f}.jpg" width="720" height="1280" alt="Amimar uygulamasında ${t} ekranı" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
   document.querySelectorAll('.shots-nav button').forEach((b) => b.addEventListener('click', () => {
     const step = gal.querySelector('figure').offsetWidth + 18;
     gal.scrollBy({ left: step * Number(b.dataset.dir), behavior: 'smooth' });
