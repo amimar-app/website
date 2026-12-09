@@ -31,11 +31,12 @@ input:focus{outline:none;border-color:#1E8A5E}input[type=email],input.pw{directi
   <h1 data-t="title"></h1><p class="sub" data-t="sub"></p>
   <label for="biz" data-t="biz"></label><input id="biz" type="text" maxlength="80" autocomplete="organization" required>
   <label for="email" data-t="email"></label><input id="email" type="email" maxlength="120" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
+  <label for="email2" data-t="email2"></label><input id="email2" type="email" maxlength="120" autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" required>
   <label for="pw" data-t="pw"></label>
   <div class="pwrow"><input id="pw" class="pw" type="password" maxlength="72" autocomplete="new-password" autocapitalize="none" spellcheck="false" required><button type="button" id="eye" data-t="show"></button></div>
   <p class="hint" data-t="pwHint"></p>
   <div class="trap" aria-hidden="true"><label for="site">Website</label><input id="site" type="text" tabindex="-1" autocomplete="off"></div>
-  <label class="ok"><input id="agree" type="checkbox"><span><span data-t="agree"></span> <a href="/privacy.html" target="_blank" rel="noopener" data-t="privacy"></a></span></label>
+  <label class="ok"><input id="agree" type="checkbox"><span><span data-t="agree"></span> <a href="/terms.html" target="_blank" rel="noopener" data-t="terms"></a> <span data-t="and"></span> <a href="/privacy.html" target="_blank" rel="noopener" data-t="privacy"></a></span></label>
   <button class="go" id="go" type="submit" data-t="create"></button>
   <div class="msg" id="msg" role="alert"></div>
   <p class="foot" data-t="have"></p>
@@ -59,28 +60,28 @@ if (window.top !== window.self) { document.documentElement.innerHTML = ''; try {
   var KEY = 'sb_publishable_Uml5PUTleBheCLTOLJ7iVQ_BcadaI3g'; // the public app key (the same one inside the apps)
   var T = {
     ar: { title: 'إنشاء حساب Amimar', sub: 'سجّل مرة واحدة، ثم ادخل بالحساب نفسه من الموبايل والكمبيوتر. تبدأ بفترة مجانية.',
-      biz: 'اسم المحل أو الشركة', email: 'البريد الإلكتروني', pw: 'كلمة المرور', show: 'إظهار', hide: 'إخفاء',
+      biz: 'اسم المحل أو الشركة', email: 'البريد الإلكتروني', email2: 'أعد كتابة البريد الإلكتروني', terms: 'شروط الاستخدام', and: 'و', eEmail2: 'البريدان غير متطابقين. تأكد منه، فبه تستعيد كلمة المرور.', pw: 'كلمة المرور', show: 'إظهار', hide: 'إخفاء',
       pwHint: '8 أحرف على الأقل، بالأحرف والأرقام الإنكليزية.', agree: 'أوافق على', privacy: 'سياسة الخصوصية', create: 'إنشاء الحساب',
       have: 'لديك حساب؟ سجّل الدخول من التطبيق مباشرة.', doneTitle: 'تم إنشاء حسابك ✓', doneSub: 'نزّل التطبيق وسجّل الدخول بهذا البريد وكلمة المرور:',
       soon: 'قريباً', doneHint: 'عند أول دخول يطلب منك التطبيق نوع نشاطك وبلدك.',
       eBiz: 'اكتب اسم المحل أو الشركة.', eEmail: 'اكتب بريداً إلكترونياً صحيحاً.', ePw: 'كلمة المرور 8 أحرف على الأقل.', ePwMail: 'لا تجعل كلمة المرور مثل البريد.',
-      eAgree: 'وافق على سياسة الخصوصية أولاً.', eTaken: 'لم نستطع إنشاء الحساب بهذا البريد. إن كان لديك حساب فسجّل الدخول من التطبيق، أو استخدم «نسيت كلمة المرور».',
+      eAgree: 'وافق على شروط الاستخدام وسياسة الخصوصية أولاً.', eTaken: 'لم نستطع إنشاء الحساب بهذا البريد. إن كان لديك حساب فسجّل الدخول من التطبيق، أو استخدم «نسيت كلمة المرور».',
       eWeak: 'كلمة المرور ضعيفة، اختر كلمة أطول.', eMany: 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.', eNet: 'تعذّر الاتصال. تحقق من الإنترنت وأعد المحاولة.', eFail: 'تعذّر إنشاء الحساب. أعد المحاولة بعد قليل.' },
     tr: { title: 'Amimar hesabı oluştur', sub: 'Bir kez kaydolun, aynı hesapla telefondan ve bilgisayardan girin. Ücretsiz bir dönemle başlarsınız.',
-      biz: 'İşletme adı', email: 'E-posta', pw: 'Şifre', show: 'Göster', hide: 'Gizle',
+      biz: 'İşletme adı', email: 'E-posta', email2: 'E-postayı tekrar yazın', terms: 'Kullanım koşulları', and: 've', eEmail2: 'E-postalar aynı değil. Kontrol edin; şifrenizi bununla geri alırsınız.', pw: 'Şifre', show: 'Göster', hide: 'Gizle',
       pwHint: 'En az 8 karakter, İngilizce harf ve rakam.', agree: 'Kabul ediyorum:', privacy: 'Gizlilik politikası', create: 'Hesap oluştur',
       have: 'Hesabınız var mı? Doğrudan uygulamadan giriş yapın.', doneTitle: 'Hesabınız oluşturuldu ✓', doneSub: 'Uygulamayı indirin ve bu e-posta ile şifrenizle giriş yapın:',
       soon: 'Yakında', doneHint: 'İlk girişte uygulama faaliyet türünüzü ve ülkenizi sorar.',
       eBiz: 'İşletme adını yazın.', eEmail: 'Geçerli bir e-posta yazın.', ePw: 'Şifre en az 8 karakter olmalı.', ePwMail: 'Şifre e-postayla aynı olmasın.',
-      eAgree: 'Önce gizlilik politikasını kabul edin.', eTaken: 'Bu e-postayla hesap oluşturulamadı. Hesabınız varsa uygulamadan giriş yapın veya «Şifremi unuttum»u kullanın.',
+      eAgree: 'Önce kullanım koşullarını ve gizlilik politikasını kabul edin.', eTaken: 'Bu e-postayla hesap oluşturulamadı. Hesabınız varsa uygulamadan giriş yapın veya «Şifremi unuttum»u kullanın.',
       eWeak: 'Şifre zayıf, daha uzun bir şifre seçin.', eMany: 'Çok fazla deneme. Biraz bekleyip tekrar deneyin.', eNet: 'Bağlanılamadı. İnterneti kontrol edip tekrar deneyin.', eFail: 'Hesap oluşturulamadı. Biraz sonra tekrar deneyin.' },
     en: { title: 'Create your Amimar account', sub: 'Sign up once, then sign in with the same account on your phone and computer. You start with a free period.',
-      biz: 'Business name', email: 'E-mail', pw: 'Password', show: 'Show', hide: 'Hide',
+      biz: 'Business name', email: 'E-mail', email2: 'Type the e-mail again', terms: 'terms of use', and: 'and the', eEmail2: 'The two e-mails differ. Check it — you recover your password with it.', pw: 'Password', show: 'Show', hide: 'Hide',
       pwHint: 'At least 8 characters, English letters and digits.', agree: 'I agree to the', privacy: 'privacy policy', create: 'Create account',
       have: 'Already have an account? Sign in directly in the app.', doneTitle: 'Your account is ready ✓', doneSub: 'Download the app and sign in with this e-mail and your password:',
       soon: 'Coming soon', doneHint: 'On the first sign-in the app asks for your business type and country.',
       eBiz: 'Enter your business name.', eEmail: 'Enter a valid e-mail.', ePw: 'The password needs at least 8 characters.', ePwMail: 'Do not use your e-mail as the password.',
-      eAgree: 'Please accept the privacy policy first.', eTaken: 'We could not create an account with this e-mail. If you already have one, sign in from the app or use «Forgot password».',
+      eAgree: 'Please accept the terms of use and the privacy policy first.', eTaken: 'We could not create an account with this e-mail. If you already have one, sign in from the app or use «Forgot password».',
       eWeak: 'The password is too weak, choose a longer one.', eMany: 'Too many tries. Wait a little and try again.', eNet: 'Could not connect. Check the internet and try again.', eFail: 'Could not create the account. Try again in a little while.' }
   };
   var lang = 'ar', shown = Date.now(), busy = false, tries = 0;
@@ -98,6 +99,7 @@ if (window.top !== window.self) { document.documentElement.innerHTML = ''; try {
   }
   document.querySelectorAll('nav a[data-l]').forEach(function (a) { a.addEventListener('click', function () { try { localStorage.setItem('amimar_lang', a.getAttribute('data-l')); } catch (e) {} }); });
   addEventListener('hashchange', pick); pick();
+  $('email2').addEventListener('paste', function (e) { e.preventDefault(); });
   $('eye').addEventListener('click', function () { var p = $('pw'); p.type = p.type === 'password' ? 'text' : 'password'; $('eye').textContent = p.type === 'password' ? T[lang].show : T[lang].hide; });
 
   // Arabic / Persian digits typed on an Arabic keyboard → 0-9 (the apps sign in the same way)
@@ -112,6 +114,7 @@ if (window.top !== window.self) { document.documentElement.innerHTML = ''; try {
     var pw = latin($('pw').value);
     if (biz.length < 2) return fail('eBiz');
     if (email.length > 120 || !/^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(email)) return fail('eEmail');
+    if (latin($('email2').value).trim().toLowerCase() !== email) return fail('eEmail2');
     if (pw.length < 8 || pw.length > 72) return fail('ePw');
     if (pw.toLowerCase() === email || pw.toLowerCase() === email.split('@')[0]) return fail('ePwMail');
     if (!$('agree').checked) return fail('eAgree');
