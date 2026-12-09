@@ -324,6 +324,7 @@ small.cu{color:var(--green)!important;font-weight:700}
 .actform input,.actform select{min-height:38px}.actform label{margin:6px 0 3px}
 .actform .sum{margin:8px 0 2px;padding:7px 10px}
 .actform .dacts{margin-top:8px}.actform .dacts .btn{min-height:36px;padding:0 12px}
+#newAcc label{display:block;margin-top:8px}#newAcc .nrow{display:flex;gap:6px}#newAcc .nrow input{flex:1}#newAcc .dacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .row2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.8fr);gap:12px}
 @media(max-width:1500px){.row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 #logN.bad{color:var(--red,#C0392B)}
@@ -507,6 +508,18 @@ small.cu{color:var(--green)!important;font-weight:700}
         </div>
       </section>
       <div class="row2">
+      <section class="card" id="newAcc">
+        <div class="sh"><h2>إنشاء حساب</h2></div>
+        <p class="hint tiny">لزبون تواصل معك (مثلاً من الآيفون، حيث لا يُنشأ حساب). يبدأ بالفترة المجانية كأي حساب جديد، ويغيّر كلمة المرور بنفسه من «نسيت كلمة المرور» ببريده.</p>
+        <label for="nEmail">بريد الزبون</label>
+        <input id="nEmail" type="email" placeholder="name@example.com" autocomplete="off">
+        <label for="nPass">كلمة مرور مؤقتة</label>
+        <div class="nrow"><input id="nPass" type="text" dir="ltr" autocomplete="off" spellcheck="false"><button class="btn b-line sm" id="nGen" type="button">توليد</button></div>
+        <label for="nName">اسم المحل أو الشركة (اختياري)</label>
+        <input id="nName" type="text" autocomplete="off">
+        <div class="dacts"><button class="btn b-green" id="nGo">إنشاء الحساب</button><button class="btn b-line hide" id="nCopy">نسخ رسالة واتساب</button></div>
+        <div class="msg" id="nMsg"></div>
+      </section>
       <section class="card">
         <div class="sh"><h2>السحابة</h2><button class="lnk" id="measure">إعادة القياس</button></div>
         <div id="cloud"></div>
@@ -1175,6 +1188,54 @@ small.cu{color:var(--green)!important;font-weight:700}
     const v = $('iconMode').value;
     try { await rpc('amimar_admin_set_season_icon', { p_mode: v }); iconMode = v; drawIcon(); toast('تم حفظ أيقونة التطبيق ✓ (تصل للموبايلات خلال ساعات)', true); }
     catch (e) { toast(e.message, false); }
+  });
+
+  // ---- a new account made by the admin (a customer who wrote on WhatsApp, e.g. from an iPhone) ----
+  // The same public sign-up the apps use (no admin token is sent, the admin stays signed in): the server makes the
+  // profile and the free period as for any new account. The customer then changes the password by e-mail code.
+  const genPass = () => {
+    const a = 'abcdefghjkmnpqrstuvwxyz', d = '23456789', r = new Uint32Array(10); crypto.getRandomValues(r);
+    return Array.from(r, (x, i) => (i < 6 ? a : d)[x % (i < 6 ? a.length : d.length)]).join('');
+  };
+  $('nGen').addEventListener('click', () => { $('nPass').value = genPass(); });
+  $('nPass').value = genPass();
+  let lastNew = null;
+  $('nGo').addEventListener('click', async () => {
+    const email = $('nEmail').value.trim().toLowerCase(), pass = $('nPass').value.trim(), name = $('nName').value.trim(), m = $('nMsg');
+    $('nCopy').classList.add('hide'); lastNew = null;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show(m, 'اكتب بريداً صحيحاً', false); return; }
+    if (pass.length < 6) { show(m, 'كلمة المرور 6 أحرف على الأقل', false); return; }
+    if (rowOf(email)) { show(m, 'هذا البريد مسجّل من قبل — اختره من القائمة', false); return; }
+    const b = $('nGo'); b.disabled = true;
+    try {
+      const r = await fetch(`${URL_}/auth/v1/signup`, {
+        method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pass, data: name ? { business_name: name } : {} }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const t = String(j.error_code || j.code || '') + ' ' + String(j.msg || j.message || j.error_description || '');
+        throw new Error(/already|exists|registered/i.test(t) ? 'هذا البريد مسجّل من قبل'
+          : /weak|password/i.test(t) ? 'كلمة المرور ضعيفة — اضغط «توليد»'
+          : /rate|limit|too many/i.test(t) ? 'محاولات كثيرة — انتظر دقيقة ثم أعد'
+          : /email/i.test(t) ? 'البريد غير مقبول' : (t.trim() || 'تعذّر إنشاء الحساب'));
+      }
+      // e-mail confirmation on: the account waits for the customer to confirm by e-mail
+      const waiting = !j.access_token && !(j.session && j.session.access_token);
+      lastNew = { email, pass };
+      show(m, waiting ? `أُنشئ ${email} — يصله بريد تأكيد، وبعد تأكيده يدخل` : `أُنشئ ${email} ✓ بدأ الفترة المجانية`, true);
+      $('nCopy').classList.remove('hide');
+      $('nEmail').value = ''; $('nName').value = ''; $('nPass').value = genPass();
+      await load().catch(() => {});
+      const nr = rowOf(email); if (nr) selectAccount(nr); else $('fEmail').value = email;
+    } catch (e) { show(m, e.message, false); }
+    finally { b.disabled = false; }
+  });
+  $('nCopy').addEventListener('click', async () => {
+    if (!lastNew) return;
+    const text = `أهلاً بك في Amimar 👋\nأنشأنا لك حساباً، وتبدأ الآن الفترة المجانية.\n\nالبريد: ${lastNew.email}\nكلمة المرور المؤقتة: ${lastNew.pass}\n\n1) نزّل التطبيق: https://amimar.app\n2) سجّل الدخول بالبريد وكلمة المرور.\n3) غيّر كلمة المرور: من شاشة الدخول اضغط «نسيت كلمة المرور؟» واكتب بريدك، يصلك رمز تضع به كلمة مرور جديدة.\n\nلأي سؤال راسلنا هنا.`;
+    try { await navigator.clipboard.writeText(text); toast('نُسخت الرسالة ✓ الصقها في واتساب', true); }
+    catch { window.prompt('انسخ الرسالة:', text); }
   });
 
   // ---- activity (v49): who still opens the app, by subscription ----
