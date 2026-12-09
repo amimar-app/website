@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://wgbkeyjxlvnlvnktaceu.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Amimar — إنشاء حساب · Hesap oluştur · Create account</title>
+<meta name="description" content="أنشئ حساب Amimar مجاناً وابدأ إدارة عملك من الموبايل والكمبيوتر — Amimar hesabınızı oluşturun — Create your Amimar account.">
+<link rel="canonical" href="https://amimar.app/signup.html">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;margin:0;color:#17211C;background:#F2ECE2;line-height:1.6}
+.wrap{max-width:460px;margin:0 auto;padding:22px 18px 40px}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:18px}nav a{padding:6px 12px;border-radius:10px;background:#E3F1E9;color:#1E8A5E;font-weight:700;text-decoration:none}nav a.on{background:#1E8A5E;color:#fff}nav .home{background:none;padding-inline:0;margin-inline-end:auto}
+.card{background:#FCFAF5;border:1px solid #E6DFD2;border-radius:16px;padding:22px 20px}
+h1{color:#1E8A5E;font-size:24px;margin:0 0 4px}.sub{margin:0 0 16px;color:#17211C}
+label{display:block;font-weight:700;margin:12px 0 5px;font-size:14px}
+input[type=text],input[type=email],input[type=password]{width:100%;min-height:46px;border:1.5px solid #D9D1C3;border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:#17211C}
+input:focus{outline:none;border-color:#1E8A5E}input[type=email],input.pw{direction:ltr;text-align:start}
+.pwrow{position:relative}.pwrow button{position:absolute;inset-inline-end:6px;top:6px;height:34px;border:0;background:#E3F1E9;color:#1E8A5E;border-radius:9px;padding:0 10px;font-weight:700;cursor:pointer}
+.hint{font-size:12.5px;margin:4px 0 0}
+.ok{display:flex;gap:8px;align-items:flex-start;margin:16px 0 4px;font-size:14px}.ok input{margin-top:4px;width:18px;height:18px}
+.ok a,.foot a{color:#1E8A5E;font-weight:700}
+.go{width:100%;min-height:50px;margin-top:14px;border:0;border-radius:14px;background:#1E8A5E;color:#fff;font-size:17px;font-weight:700;cursor:pointer}.go:disabled{opacity:.6;cursor:wait}
+.msg{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-weight:700;font-size:14px}.msg.err{display:block;background:#FBE9E7;color:#B33A3A}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{display:none;text-align:center}.done.on{display:block}.done h1{margin-bottom:8px}
+.dl{display:grid;gap:10px;margin:16px 0}.dl a{display:block;padding:12px;border-radius:12px;background:#17211C;color:#fff;text-decoration:none;font-weight:700}.dl .soon{background:#E6DFD2;color:#17211C;padding:12px;border-radius:12px;font-weight:700}
+.foot{margin-top:16px;font-size:13.5px;text-align:center}
+</style></head><body><div class="wrap">
+<nav><a class="home" href="/">← Amimar</a><a href="#ar" data-l="ar">العربية</a><a href="#tr" data-l="tr">Türkçe</a><a href="#en" data-l="en">English</a></nav>
+<div class="card">
+<form id="f" novalidate autocomplete="on">
+  <h1 data-t="title"></h1><p class="sub" data-t="sub"></p>
+  <label for="biz" data-t="biz"></label><input id="biz" type="text" maxlength="80" autocomplete="organization" required>
+  <label for="email" data-t="email"></label><input id="email" type="email" maxlength="120" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
+  <label for="email2" data-t="email2"></label><input id="email2" type="email" maxlength="120" autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" required>
+  <label for="pw" data-t="pw"></label>
+  <div class="pwrow"><input id="pw" class="pw" type="password" maxlength="72" autocomplete="new-password" autocapitalize="none" spellcheck="false" required><button type="button" id="eye" data-t="show"></button></div>
+  <p class="hint" data-t="pwHint"></p>
+  <div class="trap" aria-hidden="true"><label for="site">Website</label><input id="site" type="text" tabindex="-1" autocomplete="off"></div>
+  <label class="ok"><input id="agree" type="checkbox"><span><span data-t="agree"></span> <a href="/terms.html" target="_blank" rel="noopener" data-t="terms"></a> <span data-t="and"></span> <a href="/privacy.html" target="_blank" rel="noopener" data-t="privacy"></a></span></label>
+  <button class="go" id="go" type="submit" data-t="create"></button>
+  <div class="msg" id="msg" role="alert"></div>
+  <p class="foot" data-t="have"></p>
+</form>
+<div class="done" id="done">
+  <h1 data-t="doneTitle"></h1><p data-t="doneSub"></p><p dir="ltr"><b id="doneEmail"></b></p>
+  <div class="dl">
+    <a href="https://play.google.com/store/apps/details?id=app.amimar.mobile" target="_blank" rel="noopener">Android — Google Play</a>
+    <div class="soon">iPhone — <span data-t="soon"></span></div>
+    <a href="https://github.com/amimar-app/amimar-releases/releases/latest/download/Amimar-Setup.exe" rel="noopener">Windows</a>
+  </div>
+  <p class="hint" data-t="doneHint"></p>
+</div>
+</div>
+</div>
+<script>
+// never inside another site's frame (clickjacking)
+if (window.top !== window.self) { document.documentElement.innerHTML = ''; try { window.top.location.replace(window.location.href); } catch (e) {} throw new Error('framed'); }
+(function () {
+  var URL_ = 'https://wgbkeyjxlvnlvnktaceu.supabase.co';
+  var KEY = 'sb_publishable_Uml5PUTleBheCLTOLJ7iVQ_BcadaI3g'; // the public app key (the same one inside the apps)
+  var T = {
+    ar: { title: 'إنشاء حساب Amimar', sub: 'سجّل مرة واحدة، ثم ادخل بالحساب نفسه من الموبايل والكمبيوتر. تبدأ بفترة مجانية.',
+      biz: 'اسم المحل أو الشركة', email: 'البريد الإلكتروني', email2: 'أعد كتابة البريد الإلكتروني', terms: 'شروط الاستخدام', and: 'و', eEmail2: 'البريدان غير متطابقين. تأكد منه، فبه تستعيد كلمة المرور.', pw: 'كلمة المرور', show: 'إظهار', hide: 'إخفاء',
+      pwHint: '8 أحرف على الأقل، بالأحرف والأرقام الإنكليزية.', agree: 'أوافق على', privacy: 'سياسة الخصوصية', create: 'إنشاء الحساب',
+      have: 'لديك حساب؟ سجّل الدخول من التطبيق مباشرة.', doneTitle: 'تم إنشاء حسابك ✓', doneSub: 'نزّل التطبيق وسجّل الدخول بهذا البريد وكلمة المرور:',
+      soon: 'قريباً', doneHint: 'عند أول دخول يطلب منك التطبيق نوع نشاطك وبلدك.',
+      eBiz: 'اكتب اسم المحل أو الشركة.', eEmail: 'اكتب بريداً إلكترونياً صحيحاً.', ePw: 'كلمة المرور 8 أحرف على الأقل.', ePwMail: 'لا تجعل كلمة المرور مثل البريد.',
+      eAgree: 'وافق على شروط الاستخدام وسياسة الخصوصية أولاً.', eTaken: 'لم نستطع إنشاء الحساب بهذا البريد. إن كان لديك حساب فسجّل الدخول من التطبيق، أو استخدم «نسيت كلمة المرور».',
+      eWeak: 'كلمة المرور ضعيفة، اختر كلمة أطول.', eMany: 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.', eNet: 'تعذّر الاتصال. تحقق من الإنترنت وأعد المحاولة.', eFail: 'تعذّر إنشاء الحساب. أعد المحاولة بعد قليل.' },
+    tr: { title: 'Amimar hesabı oluştur', sub: 'Bir kez kaydolun, aynı hesapla telefondan ve bilgisayardan girin. Ücretsiz bir dönemle başlarsınız.',
+      biz: 'İşletme adı', email: 'E-posta', email2: 'E-postayı tekrar yazın', terms: 'Kullanım koşulları', and: 've', eEmail2: 'E-postalar aynı değil. Kontrol edin; şifrenizi bununla geri alırsınız.', pw: 'Şifre', show: 'Göster', hide: 'Gizle',
+      pwHint: 'En az 8 karakter, İngilizce harf ve rakam.', agree: 'Kabul ediyorum:', privacy: 'Gizlilik politikası', create: 'Hesap oluştur',
+      have: 'Hesabınız var mı? Doğrudan uygulamadan giriş yapın.', doneTitle: 'Hesabınız oluşturuldu ✓', doneSub: 'Uygulamayı indirin ve bu e-posta ile şifrenizle giriş yapın:',
+      soon: 'Yakında', doneHint: 'İlk girişte uygulama faaliyet türünüzü ve ülkenizi sorar.',
+      eBiz: 'İşletme adını yazın.', eEmail: 'Geçerli bir e-posta yazın.', ePw: 'Şifre en az 8 karakter olmalı.', ePwMail: 'Şifre e-postayla aynı olmasın.',
+      eAgree: 'Önce kullanım koşullarını ve gizlilik politikasını kabul edin.', eTaken: 'Bu e-postayla hesap oluşturulamadı. Hesabınız varsa uygulamadan giriş yapın veya «Şifremi unuttum»u kullanın.',
+      eWeak: 'Şifre zayıf, daha uzun bir şifre seçin.', eMany: 'Çok fazla deneme. Biraz bekleyip tekrar deneyin.', eNet: 'Bağlanılamadı. İnterneti kontrol edip tekrar deneyin.', eFail: 'Hesap oluşturulamadı. Biraz sonra tekrar deneyin.' },
+    en: { title: 'Create your Amimar account', sub: 'Sign up once, then sign in with the same account on your phone and computer. You start with a free period.',
+      biz: 'Business name', email: 'E-mail', email2: 'Type the e-mail again', terms: 'terms of use', and: 'and the', eEmail2: 'The two e-mails differ. Check it — you recover your password with it.', pw: 'Password', show: 'Show', hide: 'Hide',
+      pwHint: 'At least 8 characters, English letters and digits.', agree: 'I agree to the', privacy: 'privacy policy', create: 'Create account',
+      have: 'Already have an account? Sign in directly in the app.', doneTitle: 'Your account is ready ✓', doneSub: 'Download the app and sign in with this e-mail and your password:',
+      soon: 'Coming soon', doneHint: 'On the first sign-in the app asks for your business type and country.',
+      eBiz: 'Enter your business name.', eEmail: 'Enter a valid e-mail.', ePw: 'The password needs at least 8 characters.', ePwMail: 'Do not use your e-mail as the password.',
+      eAgree: 'Please accept the terms of use and the privacy policy first.', eTaken: 'We could not create an account with this e-mail. If you already have one, sign in from the app or use «Forgot password».',
+      eWeak: 'The password is too weak, choose a longer one.', eMany: 'Too many tries. Wait a little and try again.', eNet: 'Could not connect. Check the internet and try again.', eFail: 'Could not create the account. Try again in a little while.' }
+  };
+  var lang = 'ar', shown = Date.now(), busy = false, tries = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  function pick() {
+    var h = location.hash.slice(1);
+    if (!T[h]) { try { h = localStorage.getItem('amimar_lang'); } catch (e) {} }
+    if (!T[h]) { var l = String(navigator.language || '').toLowerCase(); h = l.indexOf('ar') === 0 ? 'ar' : l.indexOf('tr') === 0 ? 'tr' : 'en'; }
+    lang = h;
+    document.documentElement.lang = h; document.documentElement.dir = h === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T[h][e.getAttribute('data-t')] || ''; });
+    $('eye').textContent = $('pw').type === 'password' ? T[h].show : T[h].hide;
+    document.querySelectorAll('nav a[data-l]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-l') === h); });
+    $('msg').className = 'msg';
+  }
+  document.querySelectorAll('nav a[data-l]').forEach(function (a) { a.addEventListener('click', function () { try { localStorage.setItem('amimar_lang', a.getAttribute('data-l')); } catch (e) {} }); });
+  addEventListener('hashchange', pick); pick();
+  $('email2').addEventListener('paste', function (e) { e.preventDefault(); });
+  $('eye').addEventListener('click', function () { var p = $('pw'); p.type = p.type === 'password' ? 'text' : 'password'; $('eye').textContent = p.type === 'password' ? T[lang].show : T[lang].hide; });
+
+  // Arabic / Persian digits typed on an Arabic keyboard → 0-9 (the apps sign in the same way)
+  function latin(v) { return String(v).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); }); }
+  function fail(k) { var m = $('msg'); m.textContent = T[lang][k]; m.className = 'msg err'; }
+
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var biz = $('biz').value.replace(/[\u0000-\u001F\u007F<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    var email = latin($('email').value).trim().toLowerCase();
+    var pw = latin($('pw').value);
+    if (biz.length < 2) return fail('eBiz');
+    if (email.length > 120 || !/^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(email)) return fail('eEmail');
+    if (latin($('email2').value).trim().toLowerCase() !== email) return fail('eEmail2');
+    if (pw.length < 8 || pw.length > 72) return fail('ePw');
+    if (pw.toLowerCase() === email || pw.toLowerCase() === email.split('@')[0]) return fail('ePwMail');
+    if (!$('agree').checked) return fail('eAgree');
+    // simple bot checks: a hidden field people never fill, and a form sent faster than a person can type
+    if ($('site').value || Date.now() - shown < 3000) return fail('eFail');
+    if (++tries > 5) return fail('eMany');
+    busy = true; $('go').disabled = true; $('msg').className = 'msg';
+    fetch(URL_ + '/auth/v1/signup', {
+      method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, credentials: 'omit', referrerPolicy: 'no-referrer',
+      body: JSON.stringify({ email: email, password: pw, data: { business_name: biz } })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.ok) {
+          // the page keeps nothing: the account is used in the apps; the password is not kept or shown
+          $('pw').value = '';
+          $('doneEmail').textContent = email;
+          $('f').style.display = 'none'; $('done').classList.add('on');
+          return;
+        }
+        var t = String(j.error_code || j.code || '') + ' ' + String(j.msg || j.message || j.error_description || '');
+        if (r.status === 429 || /rate|limit|too many/i.test(t)) fail('eMany');
+        else if (/already|exists|registered/i.test(t)) fail('eTaken');
+        else if (/weak|password/i.test(t)) fail('eWeak');
+        else if (/email/i.test(t)) fail('eEmail');
+        else fail('eFail');
+      });
+    }).catch(function () { fail('eNet'); }).then(function () { busy = false; $('go').disabled = false; });
+  });
+})();
+</script></body></html>
