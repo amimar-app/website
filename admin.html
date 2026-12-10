@@ -325,8 +325,19 @@ small.cu{color:var(--green)!important;font-weight:700}
 .actform .sum{margin:8px 0 2px;padding:7px 10px}
 .actform .dacts{margin-top:8px}.actform .dacts .btn{min-height:36px;padding:0 12px}
 #newAcc label{display:block;margin-top:8px}#newAcc .nrow{display:flex;gap:6px}#newAcc .nrow input{flex:1}#newAcc .dacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.row2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.8fr);gap:12px}
-@media(max-width:1500px){.row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* two even columns: «new account» tall on one side, the cloud and the small cards beside and under it, every card in a row the same height */
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.row2>.card{margin:0;display:flex;flex-direction:column}
+.row2>#newAcc{grid-row:span 3}
+.row2>.wide{grid-column:1/-1}
+.row2 .wide .profit{grid-template-columns:minmax(0,1fr) minmax(0,260px) auto}
+.row2 .wide .profit small{grid-column:auto;align-self:center}
+.row2 .sh h2{white-space:nowrap}
+.row2 .mini .profit{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 10px}
+.row2 .mini .profit small{grid-column:1/-1;align-self:start;line-height:1.55}
+.row2 .mini .profit b{font-size:26px;line-height:1}
+.row2 .mini .profit .btn{white-space:nowrap}
+.row2 .mini .profit select{min-width:0;width:100%}
 #logN.bad{color:var(--red,#C0392B)}
 .lg{padding:10px 0;border-bottom:1px solid var(--line)}.lg:last-child{border-bottom:0}
 .lg .t{display:flex;justify-content:space-between;gap:10px;font-weight:700}.lg .t .w{font-weight:500;opacity:.7;font-size:13px}
@@ -524,23 +535,23 @@ small.cu{color:var(--green)!important;font-weight:700}
         <div class="sh"><h2>السحابة</h2><button class="lnk" id="measure">إعادة القياس</button></div>
         <div id="cloud"></div>
       </section>
-      <section class="card">
+      <section class="card mini">
         <div class="sh"><h2>الأرباح</h2></div>
         <div class="profit"><small id="profitSince"></small><b id="profit">—</b><button class="btn b-line sm" id="profitReset">مسح وبدء من اليوم</button></div>
       </section>
-      <section class="card">
+      <section class="card mini">
         <div class="sh"><h2>الأعطال</h2></div>
         <div class="profit"><small id="errSub">آخر 30 يوماً</small><b id="errN">—</b><button class="btn b-line sm" id="errOpen">عرض الأعطال</button></div>
       </section>
-      <section class="card">
+      <section class="card mini">
         <div class="sh"><h2>سجل الإدارة</h2></div>
         <div class="profit"><small id="logSub">رموز خاطئة · آخر 24 ساعة</small><b id="logN">—</b><button class="btn b-line sm" id="logOpen">عرض السجل</button></div>
       </section>
-      <section class="card">
+      <section class="card mini">
         <div class="sh"><h2>النشاط</h2></div>
         <div class="profit"><small id="actSub">مشتركون يستخدمون التطبيق · آخر 30 يوماً</small><b id="actN">—</b><button class="btn b-line sm" id="actOpen">عرض التفاصيل</button></div>
       </section>
-      <section class="card">
+      <section class="card mini wide">
         <div class="sh"><h2>أيقونة التطبيق</h2></div>
         <div class="profit"><small id="iconSub">أيقونة المناسبات على الموبايلات</small>
           <select id="iconMode" aria-label="أيقونة المناسبات">
