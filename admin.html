@@ -482,13 +482,13 @@ small.cu{color:var(--green)!important;font-weight:700}
             <option value="24">سنتان</option>
           </select></div>
         <div><label for="fEmp">عدد الموظفين (0 = بلا حدّ)</label>
-          <input id="fEmp" lang="en" dir="ltr" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+          <input id="fEmp" class="num-in" lang="en" dir="ltr" type="text" value="0" inputmode="numeric" autocomplete="off"></div>
         <div><label for="fUsers">عدد المستخدمين</label>
-          <input id="fUsers" lang="en" dir="ltr" type="number" min="0" max="500" step="1" value="0" inputmode="numeric"></div>
+          <input id="fUsers" class="num-in" lang="en" dir="ltr" type="text" value="0" inputmode="numeric" autocomplete="off"></div>
       </div>
       <div class="f3">
         <div><label for="fCountry">البلد</label><select id="fCountry"></select></div>
-        <div><label for="fAmount">المبلغ المدفوع</label><input id="fAmount" lang="en" dir="ltr" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+        <div><label for="fAmount">المبلغ المدفوع</label><input id="fAmount" class="num-in" data-dec="1" lang="en" dir="ltr" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
         <div><label for="fCur">العملة</label><select id="fCur"><option value="TRY">ليرة ₺</option><option value="USD">دولار $</option><option value="EUR">يورو €</option></select></div>
       </div>
       <div class="sum"><span>المبلغ المقترح</span><div id="fSugg">—</div></div>
@@ -1540,6 +1540,12 @@ small.cu{color:var(--green)!important;font-weight:700}
     box.append(el('div', 'tot', `$ ${total}`));
     for (const [t, v] of lines) { const ln = el('div', 'ln'); ln.append(el('span', '', t), el('b', '', `$ ${v}`)); box.append(ln); }
   }
+  // number boxes are text boxes: an Arabic Windows draws a number box's digits as ٠١٢٣, so the digits are typed and kept as 0-9
+  document.querySelectorAll('input.num-in').forEach((inp) => inp.addEventListener('input', () => {
+    let v = inp.value.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x6F0));
+    v = inp.dataset.dec ? v.replace(/[\u066B,،]/g, '.').replace(/[^0-9.]/g, '').replace(/^(\d*\.\d{0,2}).*$/, '$1') : v.replace(/[^0-9]/g, '');
+    if (v !== inp.value) inp.value = v;
+  }));
   ['fPlan', 'fMonths', 'fEmp', 'fUsers'].forEach((id) => { $(id).addEventListener('input', suggest); $(id).addEventListener('change', suggest); });
 
   async function saveUsers(email) {
