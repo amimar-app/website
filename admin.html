@@ -380,6 +380,47 @@ small.cu{color:var(--green)!important;font-weight:700}
   .side{max-height:none}.open{max-height:60vh;flex:none}
   .acc{grid-template-columns:minmax(0,1fr) 70px 78px}
 }
+
+/* tabs across the top (design أ, 16 Dec 2026): one section at a time; the subscribers are one table */
+.topbar .in{flex-wrap:wrap}
+#app:not(.hide){height:auto;min-height:100vh;display:block}
+.app .main{padding-top:18px;width:100%}
+.tab .row2{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;max-width:920px;margin:0 auto}
+.tab .row2>.card{margin:0;width:100%}
+.row2.one{grid-template-columns:minmax(0,1fr)}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi b.gold{color:var(--gold)}.kpi b.green{color:var(--green)}
+.subs{padding:0;overflow:hidden}
+.stool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.stool h2{margin:0;font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px}
+.stool .tot{font-size:13px;font-weight:800;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:1px 10px}
+.stool input{flex:1 1 240px;width:auto;max-width:340px;margin-inline-start:auto}
+.flt{display:flex;gap:6px;flex-wrap:wrap}
+.flt button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:800}
+.flt button b{margin-inline-start:6px}
+.flt button.on{border-color:var(--green);background:var(--soft);color:var(--green)}
+.tscroll{overflow-x:auto}
+.stab{width:100%;border-collapse:collapse;font-size:14px;min-width:920px}
+.stab th{background:var(--head);color:var(--muted);font-size:12px;font-weight:800;text-align:start;padding:9px 12px;white-space:nowrap}
+.stab td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+.stab tr:hover td{background:var(--bg)}
+.stab tr.sel td{background:var(--sel)}
+.stab .nm b{display:block;font-weight:800;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stab .nm small,.stab .sub{display:block;font-size:12px;color:var(--muted)}
+.stab .ends.soon small{color:var(--red)}
+.stab .seen b{display:block;font-weight:800;direction:ltr;text-align:right;white-space:nowrap}
+.stab .n{text-align:center;font-weight:800}.stab .n.bad{color:var(--red)}.stab .n.none{color:var(--muted);font-weight:600}
+.stab .racts{display:flex;flex-direction:row;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
+.stab td>b{display:block;white-space:nowrap}.stab td>small{display:block;font-size:12px;color:var(--muted)}
+#errOpen,#actOpen,#logOpen{display:none!important}
+.tab .sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fscrim{z-index:18}
+.fpanel{z-index:19;width:min(760px,100vw)}
+.fph .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.fph{display:flex;justify-content:flex-end;padding:10px 12px 0}
+.fpb{flex:1;overflow:auto;padding:0 16px 20px}
+.fpb>.card{margin:0;border:0;padding:4px 0}
+@media(max-width:900px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.stool input{max-width:none;margin-inline-start:0}}
 </style>
 </head>
 <body>
@@ -437,20 +478,106 @@ small.cu{color:var(--green)!important;font-weight:700}
       <svg width="30" height="30" viewBox="128 142 256 248" aria-hidden="true"><rect x="143" y="156" width="121" height="220" rx="16" fill="#1E8A5E"/><rect x="262" y="209" width="107" height="167" rx="16" fill="#34A873"/><g fill="#F2ECE2"><rect x="166" y="189" width="22" height="22" rx="4"/><rect x="216" y="189" width="22" height="22" rx="4"/><rect x="166" y="235" width="22" height="22" rx="4"/><rect x="216" y="235" width="22" height="22" rx="4"/><rect x="166" y="281" width="22" height="22" rx="4"/><rect x="216" y="281" width="22" height="22" rx="4"/><rect x="292" y="242" width="20" height="20" rx="4"/><rect x="334" y="242" width="20" height="20" rx="4"/><rect x="292" y="282" width="20" height="20" rx="4"/><rect x="334" y="282" width="20" height="20" rx="4"/></g></svg>
       <div><b><i class="am">Am</i>imar</b><small>لوحة الإدارة</small></div>
     </div>
+    <nav class="navs" id="tabs" aria-label="أقسام الإدارة">
+      <button type="button" class="nav on" data-tab="subs">المشتركون</button>
+      <button type="button" class="nav" data-tab="new">حساب جديد</button>
+      <button type="button" class="nav" data-tab="profit">الأرباح</button>
+      <button type="button" class="nav" data-tab="errs">الأعطال <span class="ct" id="tErr"></span></button>
+      <button type="button" class="nav" data-tab="act">النشاط</button>
+      <button type="button" class="nav" data-tab="cloud">السحابة</button>
+      <button type="button" class="nav" data-tab="set">الإعدادات</button>
+    </nav>
     <div class="me"><b id="who"></b><button id="reload">↻ تحديث</button><button id="out">خروج</button></div>
   </div></header>
 
-  <div class="layout">
-    <!-- right: the subscribers, one group open at a time (the page never gets long) -->
-    <section class="card side">
-      <div class="sh"><h2>المشتركون</h2><span class="tot" id="cTot"></span></div>
-      <div class="cnts" id="cnts"></div>
-      <input id="q" type="search" placeholder="ابحث بالاسم أو البريد أو البلد">
-      <div id="groups" class="groups"></div>
-    </section>
+  <main class="main">
+    <!-- the subscribers: four numbers, then one table with search and filters -->
+    <div class="tab" id="t-subs">
+      <div class="kpis k4">
+        <div class="kpi"><span>المشتركون</span><b id="kAll">—</b><small id="kAllSub"></small></div>
+        <div class="kpi"><span>ينتهي خلال 7 أيام</span><b id="kSoon" class="gold">—</b><small>تواصل معهم للتجديد</small></div>
+        <div class="kpi"><span>الأرباح</span><b id="kProfit" class="sm green">—</b><small id="kProfitSub"></small></div>
+        <div class="kpi"><span>النشاط</span><b id="kAct">—</b><small>يستخدمونه · آخر 30 يوماً</small></div>
+      </div>
+      <section class="card subs">
+        <div class="stool">
+          <h2>قائمة المشتركين <span class="tot" id="cTot"></span></h2>
+          <input id="q" type="search" placeholder="ابحث بالاسم أو البريد أو البلد" aria-label="بحث في المشتركين">
+          <div class="flt" id="cnts"></div>
+          <button class="btn b-green" id="fNewTop" type="button">＋ تفعيل لبريد جديد</button>
+        </div>
+        <div class="tscroll"><div id="groups"></div></div>
+      </section>
+    </div>
+    <div class="tab hide" id="t-new"><div class="row2 one">
+      <section class="card" id="newAcc">
+        <div class="sh"><h2>إنشاء حساب</h2></div>
+        <p class="hint tiny">لزبون تواصل معك (مثلاً من الآيفون، حيث لا يُنشأ حساب). يبدأ بالفترة المجانية كأي حساب جديد، ويغيّر كلمة المرور بنفسه من «نسيت كلمة المرور» ببريده.</p>
+        <label for="nEmail">بريد الزبون</label>
+        <input id="nEmail" type="email" placeholder="name@example.com" autocomplete="off">
+        <label for="nPass">كلمة مرور مؤقتة</label>
+        <div class="nrow"><input id="nPass" type="text" dir="ltr" autocomplete="off" spellcheck="false"><button class="btn b-line sm" id="nGen" type="button">توليد</button></div>
+        <label for="nName">اسم المحل أو الشركة (اختياري)</label>
+        <input id="nName" type="text" autocomplete="off">
+        <div class="dacts"><button class="btn b-green" id="nGo">إنشاء الحساب</button><button class="btn b-line hide" id="nCopy">نسخ رسالة واتساب</button></div>
+        <div class="msg" id="nMsg"></div>
+      </section>
+    </div></div>
+    <div class="tab hide" id="t-profit"><div class="row2 one">
+      <section class="card mini">
+        <div class="sh"><h2>الأرباح</h2></div>
+        <div class="profit"><small id="profitSince"></small><b id="profit">—</b><button class="btn b-line sm" id="profitReset">مسح وبدء من اليوم</button></div>
+      </section>
+    </div></div>
+    <div class="tab hide" id="t-errs"><div class="row2 one">
+      <section class="card mini">
+        <div class="sh"><h2>الأعطال</h2></div>
+        <div class="profit"><small id="errSub">آخر 30 يوماً</small><b id="errN">—</b><button class="btn b-line sm" id="errOpen">عرض الأعطال</button></div>
+      </section>
+      <section class="card"><div class="sh"><h2>قائمة الأعطال</h2><small class="hint" style="margin:0">أخطاء حدثت عند المشتركين على الهاتف والحاسوب، بلا بيانات عملاء</small><button class="btn b-line sm" id="errClear" style="margin-inline-start:auto">مسح القائمة</button></div><div id="errList" class="errs"></div></section>
+    </div></div>
+    <div class="tab hide" id="t-act"><div class="row2 one">
+      <section class="card mini">
+        <div class="sh"><h2>النشاط</h2></div>
+        <div class="profit"><small id="actSub">مشتركون يستخدمون التطبيق · آخر 30 يوماً</small><b id="actN">—</b><button class="btn b-line sm" id="actOpen">عرض التفاصيل</button></div>
+      </section>
+      <section class="card"><div class="sh"><h2>من يفتح التطبيق</h2><small class="hint" style="margin:0">آخر مرة فُتح فيها التطبيق على الهاتف أو الحاسوب، حسب حالة الاشتراك</small></div><div id="actList" class="errs"></div></section>
+    </div></div>
+    <div class="tab hide" id="t-cloud"><div class="row2 one">
+      <section class="card">
+        <div class="sh"><h2>السحابة</h2><button class="lnk" id="measure">إعادة القياس</button></div>
+        <div id="cloud"></div>
+      </section>
+      <section class="card"><div class="sh"><h2>مستخدمو السحابة</h2></div><div id="cloudUsers"></div></section>
+    </div></div>
+    <div class="tab hide" id="t-set"><div class="row2 one">
+      <section class="card mini">
+        <div class="sh"><h2>أيقونة التطبيق</h2></div>
+        <div class="profit"><small id="iconSub">أيقونة المناسبات على الموبايلات</small>
+          <select id="iconMode" aria-label="أيقونة المناسبات">
+            <option value="auto">حسب التاريخ (تلقائياً)</option>
+            <option value="off">الأيقونة العادية دائماً</option>
+            <option value="Ramadan">رمضان للجميع</option>
+            <option value="Eid">العيد للجميع</option>
+            <option value="Hijri">رأس السنة الهجرية للجميع</option>
+            <option value="Liberation">عيد التحرير للجميع</option>
+          </select>
+          <button class="btn b-line sm" id="iconSave">حفظ</button></div>
+      </section>
+      <section class="card mini">
+        <div class="sh"><h2>سجل الإدارة</h2></div>
+        <div class="profit"><small id="logSub">رموز خاطئة · آخر 24 ساعة</small><b id="logN">—</b><button class="btn b-line sm" id="logOpen">عرض السجل</button></div>
+      </section>
+      <section class="card"><div class="sh"><h2>سجل الإدارة</h2><small class="hint" style="margin:0">كل تغيير في هذه الصفحة وكل محاولة لرمز الدخول، آخر 300 حركة</small></div><div id="logList"></div></section>
+    </div></div>
+  </main>
+</div>
 
-    <!-- middle: activation with the prices, the cloud and the profits — always in view -->
-    <div class="mid">
+<!-- activate / extend: opens beside the table -->
+<div class="scrim fscrim hide" id="fScrim"></div>
+<aside class="drawer fpanel hide" id="fPanel" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+  <div class="fph"><button class="x" id="fClose" type="button" aria-label="إغلاق">✕</button></div>
+  <div class="fpb">
       <section class="card">
         <div class="sh"><h2 id="fTitle">تفعيل اشتراك</h2><span id="fTag"></span><button class="lnk" id="fNew">＋ حساب آخر</button></div>
         <div class="kvs hide" id="dKv"></div>
@@ -518,56 +645,8 @@ small.cu{color:var(--green)!important;font-weight:700}
           </aside>
         </div>
       </section>
-      <div class="row2">
-      <section class="card" id="newAcc">
-        <div class="sh"><h2>إنشاء حساب</h2></div>
-        <p class="hint tiny">لزبون تواصل معك (مثلاً من الآيفون، حيث لا يُنشأ حساب). يبدأ بالفترة المجانية كأي حساب جديد، ويغيّر كلمة المرور بنفسه من «نسيت كلمة المرور» ببريده.</p>
-        <label for="nEmail">بريد الزبون</label>
-        <input id="nEmail" type="email" placeholder="name@example.com" autocomplete="off">
-        <label for="nPass">كلمة مرور مؤقتة</label>
-        <div class="nrow"><input id="nPass" type="text" dir="ltr" autocomplete="off" spellcheck="false"><button class="btn b-line sm" id="nGen" type="button">توليد</button></div>
-        <label for="nName">اسم المحل أو الشركة (اختياري)</label>
-        <input id="nName" type="text" autocomplete="off">
-        <div class="dacts"><button class="btn b-green" id="nGo">إنشاء الحساب</button><button class="btn b-line hide" id="nCopy">نسخ رسالة واتساب</button></div>
-        <div class="msg" id="nMsg"></div>
-      </section>
-      <section class="card">
-        <div class="sh"><h2>السحابة</h2><button class="lnk" id="measure">إعادة القياس</button></div>
-        <div id="cloud"></div>
-      </section>
-      <section class="card mini">
-        <div class="sh"><h2>الأرباح</h2></div>
-        <div class="profit"><small id="profitSince"></small><b id="profit">—</b><button class="btn b-line sm" id="profitReset">مسح وبدء من اليوم</button></div>
-      </section>
-      <section class="card mini">
-        <div class="sh"><h2>الأعطال</h2></div>
-        <div class="profit"><small id="errSub">آخر 30 يوماً</small><b id="errN">—</b><button class="btn b-line sm" id="errOpen">عرض الأعطال</button></div>
-      </section>
-      <section class="card mini">
-        <div class="sh"><h2>سجل الإدارة</h2></div>
-        <div class="profit"><small id="logSub">رموز خاطئة · آخر 24 ساعة</small><b id="logN">—</b><button class="btn b-line sm" id="logOpen">عرض السجل</button></div>
-      </section>
-      <section class="card mini">
-        <div class="sh"><h2>النشاط</h2></div>
-        <div class="profit"><small id="actSub">مشتركون يستخدمون التطبيق · آخر 30 يوماً</small><b id="actN">—</b><button class="btn b-line sm" id="actOpen">عرض التفاصيل</button></div>
-      </section>
-      <section class="card mini wide">
-        <div class="sh"><h2>أيقونة التطبيق</h2></div>
-        <div class="profit"><small id="iconSub">أيقونة المناسبات على الموبايلات</small>
-          <select id="iconMode" aria-label="أيقونة المناسبات">
-            <option value="auto">حسب التاريخ (تلقائياً)</option>
-            <option value="off">الأيقونة العادية دائماً</option>
-            <option value="Ramadan">رمضان للجميع</option>
-            <option value="Eid">العيد للجميع</option>
-            <option value="Hijri">رأس السنة الهجرية للجميع</option>
-            <option value="Liberation">عيد التحرير للجميع</option>
-          </select>
-          <button class="btn b-line sm" id="iconSave">حفظ</button></div>
-      </section>
-      </div>
-    </div>
   </div>
-</div>
+</aside>
 
 <!-- one subscriber's details: users, space, payments -->
 <div class="scrim hide" id="scrim"></div>
@@ -588,28 +667,6 @@ small.cu{color:var(--green)!important;font-weight:700}
     <div id="t-users" class="hide"></div>
     <div id="t-pays" class="hide"></div>
   </div>
-</aside>
-<aside class="drawer hide" id="errDrawer" role="dialog" aria-modal="true" aria-labelledby="eTitle">
-  <div class="dh">
-    <div class="tx"><b id="eTitle">الأعطال</b><small>أخطاء حدثت عند المشتركين على الهاتف والحاسوب، بلا بيانات عملاء</small></div>
-    <button class="btn b-line sm" id="errClear">مسح القائمة</button>
-    <button class="x" id="eClose" aria-label="إغلاق">✕</button>
-  </div>
-  <div class="db"><div id="errList" class="errs"></div></div>
-</aside>
-<aside class="drawer hide" id="actDrawer" role="dialog" aria-modal="true" aria-labelledby="aTitle">
-  <div class="dh">
-    <div class="tx"><b id="aTitle">النشاط</b><small>آخر مرة فُتح فيها التطبيق على الهاتف أو الحاسوب، حسب حالة الاشتراك</small></div>
-    <button class="x" id="aClose" aria-label="إغلاق">✕</button>
-  </div>
-  <div class="db"><div id="actList" class="errs"></div></div>
-</aside>
-<aside class="drawer hide" id="logDrawer" role="dialog" aria-modal="true" aria-labelledby="lTitle">
-  <div class="dh">
-    <div class="tx"><b id="lTitle">سجل الإدارة</b><small>كل تغيير في هذه الصفحة وكل محاولة لرمز الدخول، آخر 300 حركة</small></div>
-    <button class="x" id="lClose" aria-label="إغلاق">✕</button>
-  </div>
-  <div class="db"><div id="logList"></div></div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -982,73 +1039,108 @@ small.cu{color:var(--green)!important;font-weight:700}
   const empOf = (email) => { const c = counts.find((x) => low(x.email) === low(email)); return c ? Number(c.employees) : null; };
   const matches = (r) => { const q = $('q').value.trim().toLowerCase(); return !q || [r.email, r.business, r.country].some((v) => low(v).includes(q)); };
 
-  function renderAll() { drawGroups(); drawCloud(); drawProfit(); drawIcon(); drawAct(); drawErrs(); drawLog(); drawForm(); if (dr) drawDrawer(); if (errOpenNow) drawErrList(); if (logOpenNow) drawLogList(); if (actOpenNow) drawActList(); }
+  function renderAll() { drawCloud(); drawProfit(); drawIcon(); drawAct(); drawErrs(); drawLog(); drawGroups(); drawForm(); if (dr) drawDrawer(); if (errOpenNow) drawErrList(); if (logOpenNow) drawLogList(); if (actOpenNow) drawActList(); }
 
-  function drawGroups() {
-    $('cTot').textContent = String(rows.length);
-    // the small summary: all, then each group
-    const cn = $('cnts'); cn.textContent = '';
-    for (const [name, n, color] of [['الكل', rows.length, 'var(--ink)'], ...GROUPS.map(([, gname, inG, c]) => [gname, rows.filter(inG).length, c])]) {
-      const d = el('div', 'cn'); const b = el('b', '', String(n)); b.style.color = color; d.append(el('span', '', name), b); cn.append(d);
-    }
-    const box = $('groups');
-    // drawn again (a click, a save, a refresh): the open list keeps where it was scrolled to
-    const was = box.querySelector('.open'), keepG = box.dataset.open || '', keepTop = was ? was.scrollTop : 0;
-    box.textContent = '';
-    const searching = $('q').value.trim().length > 0;
-    const lists = GROUPS.map(([key, , inG, , dir]) => [key, rows.filter(inG).filter(matches)
-      .sort((a, b) => String(a.ends || '9').localeCompare(String(b.ends || '9')) * dir)]);
-    // searching: open the first group that has a match, if the open one has none
-    if (searching && !(lists.find(([k]) => k === openG) || [, []])[1].length) { const hit = lists.find(([, l]) => l.length); if (hit) openG = hit[0]; }
-    for (const [key, name, inG, color] of GROUPS) {
-      const list = lists.find(([k]) => k === key)[1];
-      const on = key === openG;
-      const m = el('button', 'mi' + (on ? ' on' : '')); m.type = 'button';
-      const dot = el('span', 'dot'); dot.style.background = color;
-      m.append(dot, el('span', '', name), el('b', '', searching ? `${list.length} / ${rows.filter(inG).length}` : String(list.length)), el('span', 'ch', on ? '▾' : '◂'));
-      m.addEventListener('click', () => { openG = openG === key ? '' : key; drawGroups(); });
-      box.append(m);
-      if (!on) continue;
-      const o = el('div', 'open');
-      const h = el('div', 'acc head'); h.append(el('span', '', 'الحساب'), el('span', 'n', 'الموظفون'), el('span', 'n', 'المستخدمون'));
-      o.append(h);
-      if (!list.length) o.append(el('div', 'empty', searching ? 'لا توجد نتائج' : 'لا أحد'));
-      for (const r of list) {
-        const k = el('button', 'acc' + (low(r.email) === low(sel) ? ' sel' : '')); k.type = 'button';
-        const nm = el('div', 'nm'); nm.append(el('b', r.business ? '' : 'mail', r.business || r.email || '—'));
-        nm.append(el('small', soon(r) ? 'soon' : '', [r.business ? r.email : '', BT[r.business_type] || '', r.city || '', r.ends ? `${iso(r.ends)} · ${left(r)}` : ''].filter(Boolean).join(' · ')));
-        const e = empOf(r.email);
-        const us = staffOf(r.email), un = us ? (us.users || []).length : 0, seats = us ? us.seats || 0 : 0;
-        k.append(nm, el('span', 'n' + (e == null ? ' none' : ''), e == null ? '—' : String(e)),
-          el('span', 'n' + (un > seats ? ' bad' : un || seats ? '' : ' none'), un || seats ? `${un} / ${seats}` : '0'));
-        k.title = r.email || '';
-        k.addEventListener('click', () => selectAccount(r));
-        o.append(k);
-      }
-      box.append(o);
-    }
-    drawCloudUsers(box, searching);
-    box.dataset.open = openG;
-    const now = box.querySelector('.open');
-    if (now && keepG === openG) now.scrollTop = keepTop;
-    const op = now && now.querySelector('.cu.opened'); if (op) op.scrollIntoView({ block: 'nearest' }); // the person opened stays in view
+  // ---- the subscribers' table (design أ): filter chips, search, one row each ----
+  let flt = 'all';
+  const FLT = [
+    ['all', 'الكل', () => true],
+    ['active', 'فعّال', (r) => r.state === 'active'],
+    ['trial', 'تجربة', (r) => r.state === 'trial'],
+    ['soon', 'ينتهي قريباً', (r) => soon(r)],
+    ['off', 'غير فعّال', (r) => !live(r)],
+  ];
+  // when he last opened the app, to the minute, and on which device (amimar_admin_activity, v49)
+  const actOf = (email) => acts.find((a) => low(a.email) === low(email)) || null;
+  const two = (n) => String(n).padStart(2, '0');
+  const stamp = (t) => { const d = new Date(t); return isNaN(d) ? '' : `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()} · ${two(d.getHours())}:${two(d.getMinutes())}`; };
+  function seenOf(email) {
+    const a = actOf(email);
+    if (!a || !a.last_seen) return { main: 'لم يفتحه بعد', sub: '' };
+    const p = a.phone_seen, d = a.desktop_seen, tp = typeof p === 'string' ? Date.parse(p) : NaN, td = typeof d === 'string' ? Date.parse(d) : NaN;
+    let dev;
+    if (!isNaN(tp) && !isNaN(td)) dev = tp >= td ? 'الموبايل' : 'الكمبيوتر';
+    else dev = [p ? 'الموبايل' : '', d ? 'الكمبيوتر' : ''].filter(Boolean).join(' و');
+    return { main: stamp(a.last_seen), sub: dev ? 'من ' + dev : '' };
   }
-  $('q').addEventListener('input', drawGroups);
+  function drawGroups() { drawSubs(); drawCloudTab(); drawKpis(); }
+  function drawSubs() {
+    $('cTot').textContent = String(rows.length);
+    const cn = $('cnts'); cn.textContent = '';
+    for (const [key, name, f] of FLT) {
+      const b = el('button', key === flt ? 'on' : ''); b.type = 'button';
+      b.append(el('span', '', name), el('b', '', String(rows.filter(f).length)));
+      b.addEventListener('click', () => { flt = key; drawSubs(); });
+      cn.append(b);
+    }
+    const box = $('groups'); box.textContent = '';
+    const f = (FLT.find(([k]) => k === flt) || FLT[0])[2];
+    const order = { active: 0, trial: 1 };
+    const list = rows.filter(f).filter(matches).sort((a, b) => ((order[a.state] ?? 2) - (order[b.state] ?? 2))
+      || String(a.ends || '9').localeCompare(String(b.ends || '9')) * (live(a) ? 1 : -1));
+    if (!list.length) { box.append(el('div', 'empty', $('q').value.trim() ? 'لا توجد نتائج' : 'لا أحد')); return; }
+    const t = el('table', 'stab'), hd = el('tr');
+    for (const h of ['المشترك', 'البلد', 'الباقة', 'الحالة', 'ينتهي', 'آخر استخدام', 'الموظفون', 'المستخدمون', '']) hd.append(el('th', '', h));
+    const th = el('thead'); th.append(hd); t.append(th);
+    const tb = el('tbody');
+    for (const r of list) {
+      const tr = el('tr', low(r.email) === low(sel) ? 'sel' : '');
+      const nm = el('td', 'nm'); nm.append(el('b', r.business ? '' : 'mail', r.business || r.email || '—'));
+      if (r.business) nm.append(el('small', 'mail', r.email || ''));
+      const bt = BT[r.business_type]; if (bt) nm.append(el('small', '', bt));
+      const ct = el('td', ''); ct.append(el('span', '', r.country || '—')); if (r.city) ct.append(el('span', 'sub', r.city));
+      const st = el('td', ''); st.append(el('span', 'tag t-' + r.state, STATE[r.state] || r.state));
+      const en = el('td', 'ends' + (soon(r) ? ' soon' : '')); en.append(el('b', '', r.ends ? iso(r.ends) : '—')); if (r.ends) en.append(el('small', '', left(r)));
+      const sn = seenOf(r.email), se = el('td', 'seen'); se.append(el('b', '', sn.main)); if (sn.sub) se.append(el('small', 'sub', sn.sub));
+      const e = empOf(r.email), us = staffOf(r.email), un = us ? (us.users || []).length : 0, seats = us ? us.seats || 0 : 0;
+      const ac = el('td', ''), ad = el('div', 'racts');
+      ad.append(btn('b-green sm', 'تفعيل / تمديد', () => selectAccount(r)), btn('b-line sm', 'التفاصيل', () => openDrawer(r, 'space')));
+      ac.append(ad);
+      tr.append(nm, ct, el('td', '', PLAN[r.plan_kind] || '—'), st, en, se,
+        el('td', 'n' + (e == null ? ' none' : ''), e == null ? '—' : String(e)),
+        el('td', 'n' + (un > seats ? ' bad' : un || seats ? '' : ' none'), un || seats ? `${un} / ${seats}` : '0'), ac);
+      tb.append(tr);
+    }
+    t.append(tb); box.append(t);
+  }
+  $('q').addEventListener('input', drawSubs);
+  function drawCloudTab() { const box = $('cloudUsers'); box.textContent = ''; drawCloudUsers(box, false, true); }
+  // the four numbers on top of the table
+  function drawKpis() {
+    const n = (f) => rows.filter(f).length;
+    $('kAll').textContent = String(rows.length);
+    $('kAllSub').textContent = `فعّال ${n((r) => r.state === 'active')} · تجربة ${n((r) => r.state === 'trial')} · غير فعّال ${n((r) => !live(r))}`;
+    $('kSoon').textContent = String(n(soon));
+    $('kProfit').textContent = $('profit').textContent || '—';
+    $('kProfitSub').textContent = $('profitSince').textContent || '';
+    $('kAct').textContent = $('actN').textContent || '—';
+    $('tErr').textContent = errOk && errs.length ? String(errs.length) : '';
+  }
+  // the tabs
+  function showTab(k) {
+    document.querySelectorAll('#tabs .nav').forEach((b) => b.classList.toggle('on', b.dataset.tab === k));
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('hide', t.id !== 't-' + k));
+    try { sessionStorage.setItem('amimar_admin_tab', k); } catch {}
+  }
+  document.querySelectorAll('#tabs .nav').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  try { const k = sessionStorage.getItem('amimar_admin_tab'); if (k && $('t-' + k)) showTab(k); } catch {}
 
   // ---- who uses the cloud: each one's data and photos against his limit, and changing the limit ----
   let qOpen = ''; // the account whose limits are open
-  function drawCloudUsers(box, searching) {
+  function drawCloudUsers(box, searching, always) {
     const list = storeRows.map((sq) => ({ sq, r: rowOf(sq.email), used: Number(sq.data_used) + Number(sq.photos_used) }))
       .filter((x) => x.used > 0 || x.sq.data_custom || x.sq.photos_custom).filter((x) => matches(x.r || { email: x.sq.email }))
       .sort((a, b) => b.used - a.used);
-    const on = openG === 'cloud';
-    const m = el('button', 'mi' + (on ? ' on' : '')); m.type = 'button';
-    const dot = el('span', 'dot'); dot.style.background = 'var(--ink)';
-    m.append(dot, el('span', '', 'مستخدمو السحابة'), el('b', '', String(list.length)), el('span', 'ch', on ? '▾' : '◂'));
-    m.addEventListener('click', () => { openG = on ? '' : 'cloud'; drawGroups(); });
-    box.append(m);
+    const on = always || openG === 'cloud';
+    if (!always) {
+      const m = el('button', 'mi' + (on ? ' on' : '')); m.type = 'button';
+      const dot = el('span', 'dot'); dot.style.background = 'var(--ink)';
+      m.append(dot, el('span', '', 'مستخدمو السحابة'), el('b', '', String(list.length)), el('span', 'ch', on ? '▾' : '◂'));
+      m.addEventListener('click', () => { openG = on ? '' : 'cloud'; drawGroups(); });
+      box.append(m);
+    }
     if (!on) return;
-    const o = el('div', 'open');
+    const o = el('div', always ? 'cuall' : 'open');
     if (!storeRows.length) o.append(el('div', 'empty', useErr || 'لا توجد بيانات مساحة بعد'));
     else if (!list.length) o.append(el('div', 'empty', searching ? 'لا توجد نتائج' : 'لا أحد يستخدم السحابة بعد'));
     for (const { sq, r } of list) {
@@ -1098,13 +1190,28 @@ small.cu{color:var(--green)!important;font-weight:700}
     $('fAmount').value = '';
     $('fMsg').className = 'msg'; resetCancel(); suggest();
   }
+  let fFocus = null;
+  function openPanel() {
+    if ($('fPanel').classList.contains('hide')) fFocus = document.activeElement;
+    $('fScrim').classList.remove('hide'); $('fPanel').classList.remove('hide'); document.body.classList.add('lock');
+    $('fPanel').querySelector('.fpb').scrollTop = 0;
+  }
+  function closePanel() {
+    if ($('fPanel').classList.contains('hide')) return;
+    $('fScrim').classList.add('hide'); $('fPanel').classList.add('hide');
+    if (!dr) document.body.classList.remove('lock');
+    if (fFocus && document.contains(fFocus)) try { fFocus.focus(); } catch {}
+  }
   function selectAccount(r) {
     sel = r.email || '';
-    fillForm(r); drawForm(); drawGroups();
-    if (window.innerWidth <= 860) $('fTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    fillForm(r); drawForm(); drawSubs(); openPanel(); $('fClose').focus();
   }
-  function newAccount() { sel = ''; fillForm(null); drawForm(); drawGroups(); $('fEmail').focus(); }
+  function newAccount() { sel = ''; fillForm(null); drawForm(); drawSubs(); openPanel(); $('fEmail').focus(); }
   $('fNew').addEventListener('click', newAccount);
+  $('fNewTop').addEventListener('click', newAccount);
+  $('fClose').addEventListener('click', closePanel);
+  $('fScrim').addEventListener('click', closePanel);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dr) closePanel(); });
   // typing / picking a known email fills in what we know about him
   $('fEmail').addEventListener('change', () => { const r = rowOf($('fEmail').value.trim()); if (r && low(r.email) !== low(sel)) selectAccount(r); });
 
@@ -1311,18 +1418,17 @@ small.cu{color:var(--green)!important;font-weight:700}
       box.append(r);
     }
   }
-  let actOpenNow = false, actFocus = null;
-  function openAct() { actFocus = document.activeElement; actOpenNow = true; drawActList(); $('scrim').classList.remove('hide'); $('actDrawer').classList.remove('hide'); document.body.classList.add('lock'); $('aClose').focus(); }
-  function closeAct() { if (!actOpenNow) return; actOpenNow = false; $('actDrawer').classList.add('hide'); if (!dr) { $('scrim').classList.add('hide'); document.body.classList.remove('lock'); } if (actFocus && document.contains(actFocus)) try { actFocus.focus(); } catch {} }
+  let actOpenNow = true, actFocus = null; // the list lives in its tab (design أ), always drawn
+  function openAct() { showTab('act'); }
+  function closeAct() {}
   $('actOpen').addEventListener('click', openAct);
-  $('aClose').addEventListener('click', closeAct);
   $('scrim').addEventListener('click', closeAct);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && actOpenNow) closeAct(); });
 
   // =====================================================================
   // error reports from the phones and computers (v32)
   // =====================================================================
-  let errOpenNow = false, armedE = null;
+  let errOpenNow = true, armedE = null; // the list lives in its tab (design أ), always drawn
   const whenTxt = (t) => { const d = new Date(t); return isNaN(d) ? '' : iso(d.toLocaleString('en-GB', { hour12: false }).slice(0, 17)); };
   function drawErrs() {
     const n = $('errN'), b = $('errOpen');
@@ -1354,10 +1460,9 @@ small.cu{color:var(--green)!important;font-weight:700}
     }
   }
   let errFocus = null;
-  function openErrs() { errFocus = document.activeElement; errOpenNow = true; drawErrList(); $('scrim').classList.remove('hide'); $('errDrawer').classList.remove('hide'); document.body.classList.add('lock'); $('eClose').focus(); }
-  function closeErrs() { if (!errOpenNow) return; errOpenNow = false; $('errDrawer').classList.add('hide'); if (!dr) { $('scrim').classList.add('hide'); document.body.classList.remove('lock'); } if (errFocus && document.contains(errFocus)) try { errFocus.focus(); } catch {} }
+  function openErrs() { showTab('errs'); }
+  function closeErrs() {}
   $('errOpen').addEventListener('click', openErrs);
-  $('eClose').addEventListener('click', closeErrs);
   $('scrim').addEventListener('click', closeErrs);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && errOpenNow) closeErrs(); });
   $('errClear').addEventListener('click', async () => {
@@ -1376,7 +1481,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   const LKEY = { email: 'الحساب', plan_kind: 'الخطة', months: 'الأشهر', days: 'الأيام', max_employees: 'الموظفون', amount: 'المبلغ',
     currency: 'العملة', note: 'ملاحظة', id: 'الرقم', code: 'البلد', date: 'التاريخ', seats: 'المستخدمون', kind: 'النوع', mb: 'ميغابايت' };
   const BAD = { code_wrong: 1, code_locked: 1, wipe_data: 1 };
-  let logOpenNow = false, logFocus = null;
+  let logOpenNow = true, logFocus = null; // the list lives in its tab (design أ), always drawn
   function drawLog() {
     const n = $('logN'), b = $('logOpen');
     if (!logOk) { n.textContent = '—'; n.classList.remove('bad'); $('logSub').textContent = 'شغّل ملف SQL v42 لتفعيل السجل'; b.classList.add('hide'); return; }
@@ -1402,10 +1507,9 @@ small.cu{color:var(--green)!important;font-weight:700}
       c.append(m); box.append(c);
     }
   }
-  function openLog() { logFocus = document.activeElement; logOpenNow = true; drawLogList(); $('scrim').classList.remove('hide'); $('logDrawer').classList.remove('hide'); document.body.classList.add('lock'); $('lClose').focus(); }
-  function closeLog() { if (!logOpenNow) return; logOpenNow = false; $('logDrawer').classList.add('hide'); if (!dr && !errOpenNow) { $('scrim').classList.add('hide'); document.body.classList.remove('lock'); } if (logFocus && document.contains(logFocus)) try { logFocus.focus(); } catch {} }
+  function openLog() { showTab('set'); }
+  function closeLog() {}
   $('logOpen').addEventListener('click', openLog);
-  $('lClose').addEventListener('click', closeLog);
   $('scrim').addEventListener('click', closeLog);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && logOpenNow) closeLog(); });
 
@@ -1427,7 +1531,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   function closeDrawer() {
     if (!dr) return;
     dr = null;
-    $('scrim').classList.add('hide'); $('drawer').classList.add('hide'); document.body.classList.remove('lock');
+    $('scrim').classList.add('hide'); $('drawer').classList.add('hide'); if ($('fPanel').classList.contains('hide')) document.body.classList.remove('lock');
     if (lastFocus && document.contains(lastFocus)) try { lastFocus.focus(); } catch {}
   }
   $('dClose').addEventListener('click', closeDrawer);
