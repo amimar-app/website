@@ -115,7 +115,7 @@ footer a{color:var(--muted)}
   var n = function (v) { var x = typeof v === 'string' ? parseFloat(v) : Number(v == null ? 0 : v); return isFinite(x) ? x : 0; };
   var r2 = function (x) { return Math.round((x + Number.EPSILON) * 100) / 100; };
   var code = function (c) { return typeof c === 'string' && c.trim() ? c.trim().toUpperCase() : 'TRY'; };
-  var money = function (v, c) { var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); return (v < 0 ? '−' : '') + (SYM[c] || c) + ' ' + s; };
+  var money = function (v, c) { var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); return (v < 0 ? '−' : '') + (SYM[c] || esc(c)) + ' ' + s; }; // the currency is the shop's own text: never shown as page code
   var date = function (d) { return d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : ''; };
   // the same rules as the app (fx.ts): a document counts in its own currency
   function bInv(i) { var tl = n(i.total), c = code(i.currency); if (i.fx === false || c === 'TRY') return ['TRY', tl]; var r = n(i.rate); return [c, i.total_cur != null ? n(i.total_cur) : i.doc && i.doc.total != null ? n(i.doc.total) : r > 0 ? tl / r : 0]; }
@@ -201,19 +201,19 @@ footer a{color:var(--muted)}
       Object.keys(owes).sort().forEach(function (c) {
         var mine = r2(owes[c]); if (Math.abs(mine) < 0.01) return;
         var net = r2((acc[c] ? acc[c].inv - acc[c].paid : 0) - mine);
-        html += '<div class="bal"><div><div class="t">' + t.supOwes + '</div><div class="muted">' + (net > 0.009 ? t.supNetOwe : t.supNetYours) + ' <span class="num">' + esc(money(Math.abs(net), c)) + '</span></div></div>' +
-          '<div class="big ok">' + esc(money(mine, c)) + '</div></div>';
+        html += '<div class="bal"><div><div class="t">' + t.supOwes + '</div><div class="muted">' + (net > 0.009 ? t.supNetOwe : t.supNetYours) + ' <span class="num">' + (money(Math.abs(net), c)) + '</span></div></div>' +
+          '<div class="big ok">' + (money(mine, c)) + '</div></div>';
       });
     }
     $('bal').innerHTML = html || '<p class="muted">' + t.none + '</p>';
     $('supCard').classList.toggle('hidden', !sp);
     if (sp) {
       var rows = sp.purchases.map(function (x) {
-        var b = bInv(x), items = Array.isArray(x.items) ? x.items.map(function (it) { return '<div><span>' + esc(it.name) + ' × ' + esc(it.qty) + (it.unit ? ' ' + esc(it.unit) : '') + '</span><span class="num">' + esc(money(n(it.qty) * n(it.price), b[0])) + '</span></div>'; }).join('') : '';
-        return { d: x.date || '', h: '<details><summary><span><span class="t">' + t.supPur + ' ' + esc(x.number || '') + '</span> <span class="muted">' + date(x.date) + '</span></span><span class="num">' + esc(money(b[1], b[0])) + '</span></summary>' + (items ? '<div class="items">' + items + '</div>' : '') + '</details>' };
+        var b = bInv(x), items = Array.isArray(x.items) ? x.items.map(function (it) { return '<div><span>' + esc(it.name) + ' × ' + esc(it.qty) + (it.unit ? ' ' + esc(it.unit) : '') + '</span><span class="num">' + (money(n(it.qty) * n(it.price), b[0])) + '</span></div>'; }).join('') : '';
+        return { d: x.date || '', h: '<details><summary><span><span class="t">' + t.supPur + ' ' + esc(x.number || '') + '</span> <span class="muted">' + date(x.date) + '</span></span><span class="num">' + (money(b[1], b[0])) + '</span></summary>' + (items ? '<div class="items">' + items + '</div>' : '') + '</details>' };
       }).concat(sp.payments.map(function (x) {
         var b = bPay(x);
-        return { d: x.date || '', h: '<div class="row"><div><span class="t">' + (x.is_return ? t.supRet : esc(x.method || t.supPaid)) + '</span> <span class="muted">' + date(x.date) + '</span></div><div class="num ok">' + esc(money(b[1], b[0])) + '</div></div>' };
+        return { d: x.date || '', h: '<div class="row"><div><span class="t">' + (x.is_return ? t.supRet : esc(x.method || t.supPaid)) + '</span> <span class="muted">' + date(x.date) + '</span></div><div class="num ok">' + (money(b[1], b[0])) + '</div></div>' };
       })).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
       $('sup').innerHTML = rows.length ? rows.slice(0, 80).map(function (r) { return r.h; }).join('') : '<p class="muted">' + t.none + '</p>';
     }
