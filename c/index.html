@@ -92,6 +92,7 @@ footer a{color:var(--muted)}
     <section class="card hidden" id="chqCard"><h2 data-t="chq"></h2><div id="chq"></div></section>
     <section class="card"><h2 data-t="invs"></h2><div id="invs"></div></section>
     <section class="card"><h2 data-t="pays"></h2><div id="pays"></div></section>
+    <section class="card hidden" id="supCard"><h2 data-t="supTitle"></h2><div id="sup"></div></section>
   </div>
 
   <footer><span data-t="readOnly"></span><br><a href="https://amimar.app" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;margin-top:6px"><svg width="18" height="18" viewBox="128 142 256 248" aria-hidden="true"><rect x="143" y="156" width="121" height="220" rx="16" fill="#1E8A5E"/><rect x="262" y="209" width="107" height="167" rx="16" fill="#34A873"/><g fill="#F2ECE2"><rect x="166" y="189" width="22" height="22" rx="4"/><rect x="216" y="189" width="22" height="22" rx="4"/><rect x="166" y="235" width="22" height="22" rx="4"/><rect x="216" y="235" width="22" height="22" rx="4"/><rect x="166" y="281" width="22" height="22" rx="4"/><rect x="216" y="281" width="22" height="22" rx="4"/><rect x="292" y="242" width="20" height="20" rx="4"/><rect x="334" y="242" width="20" height="20" rx="4"/><rect x="292" y="282" width="20" height="20" rx="4"/><rect x="334" y="282" width="20" height="20" rx="4"/></g></svg><span data-t="by"></span> <b style="direction:ltr">Amimar</b></a></footer>
@@ -100,9 +101,9 @@ footer a{color:var(--muted)}
 (function () {
   var SB = 'https://wgbkeyjxlvnlvnktaceu.supabase.co', KEY = 'sb_publishable_Uml5PUTleBheCLTOLJ7iVQ_BcadaI3g';
   var T = {
-    ar: { acctAt: 'حسابك لدى', hello: 'مرحباً', enterPin: 'اكتب رمز الدخول: آخر 4 أرقام من رقم موبايلك، إلا إذا أعطاك المحل رمزاً آخر.', gone: 'هذا الرابط غير صالح أو أوقفه المحل.', pin: 'الرمز غير صحيح. بقي لك {n} من 5 محاولات، بعدها يتوقف الرابط.', stopped: 'توقف هذا الرابط بعد 5 محاولات خاطئة. اطلب من المحل رابطاً جديداً.', busy: 'محاولات كثيرة من هذا الجهاز. حاول بعد ساعة.', net: 'تعذّر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.', updated: 'حسابك مع المحل كما هو مسجّل الآن.', owe: 'المتبقي عليك', credit: 'رصيد لك', settled: 'الحساب مسدَّد', invoiced: 'المبيعات', paid: 'المدفوع', invs: 'الفواتير', pays: 'الدفعات', inst: 'الأقساط', chq: 'الشيكات', none: 'لا يوجد', paidInst: 'مدفوع', due: 'مستحق', overdue: 'متأخر', ret: 'مرتجع', chqS: ['في الصندوق', 'صُرف', 'مرتجع'], more: 'عرض المزيد', readOnly: 'هذه الصفحة للعرض فقط.', by: 'بواسطة', disc: 'خصم', vat: 'ضريبة', inv: 'فاتورة', of: 'من' },
-    tr: { acctAt: 'Hesabınız:', hello: 'Merhaba', enterPin: 'Giriş kodunu yazın: telefon numaranızın son 4 hanesi (mağaza size başka bir kod vermediyse).', gone: 'Bu bağlantı geçersiz veya mağaza tarafından durduruldu.', pin: 'Kod yanlış. 5 denemeden {n} hakkınız kaldı, sonra bağlantı durur.', stopped: 'Bu bağlantı 5 yanlış denemeden sonra durdu. Mağazadan yeni bir bağlantı isteyin.', busy: 'Bu cihazdan çok fazla deneme. Bir saat sonra tekrar deneyin.', net: 'Bağlanılamadı. İnterneti kontrol edip tekrar deneyin.', updated: 'Mağazadaki hesabınız, şu an kayıtlı olduğu haliyle.', owe: 'Kalan borcunuz', credit: 'Alacağınız', settled: 'Hesap kapalı', invoiced: 'Satışlar', paid: 'Ödenen', invs: 'Faturalar', pays: 'Ödemeler', inst: 'Taksitler', chq: 'Çekler', none: 'Yok', paidInst: 'Ödendi', due: 'Vadesi', overdue: 'Gecikmiş', ret: 'İade', chqS: ['Portföyde', 'Tahsil edildi', 'Karşılıksız'], more: 'Daha fazla', readOnly: 'Bu sayfa yalnızca görüntüleme içindir.', by: 'Hazırlayan:', disc: 'İndirim', vat: 'KDV', inv: 'Fatura', of: '/' },
-    en: { acctAt: 'Your account at', hello: 'Hello', enterPin: 'Enter your code: the last 4 digits of your phone number, unless the shop gave you another code.', gone: 'This link is not valid, or the shop has stopped it.', pin: 'Wrong code. {n} of 5 tries left; then the link stops.', stopped: 'This link stopped after 5 wrong tries. Ask the shop for a new link.', busy: 'Too many tries from this device. Try again in an hour.', net: "Couldn't connect. Check the internet and try again.", updated: 'Your account with the shop, as it stands now.', owe: 'You owe', credit: 'In your favour', settled: 'All settled', invoiced: 'Sales', paid: 'Paid', invs: 'Invoices', pays: 'Payments', inst: 'Instalments', chq: 'Cheques', none: 'None', paidInst: 'Paid', due: 'Due', overdue: 'Overdue', ret: 'Return', chqS: ['In hand', 'Cleared', 'Returned'], more: 'Show more', readOnly: 'This page is for viewing only.', by: 'Made with', disc: 'Discount', vat: 'VAT', inv: 'Invoice', of: 'of' }
+    ar: { supTitle: 'مشتريات المنشأة منك', supOwes: 'رصيدك الدائن لدى المنشأة', supBought: 'المشتريات منك', supPaid: 'دفعة مسدَّدة لك', supNetOwe: 'صافي الرصيد المستحق عليك', supNetYours: 'صافي الرصيد لصالحك', supPur: 'فاتورة مشتريات رقم', supRet: 'مرتجع مشتريات', acctAt: 'كشف حسابك لدى', hello: 'مرحباً بك', enterPin: 'أدخل رمز الدخول المكوَّن من 4 أرقام، وهو آخر 4 أرقام من رقم هاتفك ما لم تزوّدك المنشأة برمز آخر.', gone: 'هذا الرابط غير صالح، أو أوقفته المنشأة.', pin: 'رمز الدخول غير صحيح. المحاولات المتبقية: {n} من 5، ويُوقَف الرابط بعدها.', stopped: 'أُوقِف هذا الرابط بعد 5 محاولات خاطئة. يُرجى طلب رابط جديد من المنشأة.', busy: 'تجاوز هذا الجهاز عدد المحاولات المسموح به. يُرجى المحاولة بعد ساعة.', net: 'تعذّر الاتصال بالخادم. يُرجى التحقق من الاتصال بالإنترنت والمحاولة مجدداً.', updated: 'الأرصدة وفق آخر القيود المسجّلة لدى المنشأة.', owe: 'الرصيد المستحق عليك', credit: 'رصيد دائن لصالحك', settled: 'الحساب مسدَّد بالكامل', invoiced: 'إجمالي الفواتير', paid: 'إجمالي المسدَّد', invs: 'فواتير المبيعات', pays: 'الدفعات المسدَّدة', inst: 'جدول الأقساط', chq: 'الشيكات', none: 'لا توجد حركات', paidInst: 'مسدَّد', due: 'يستحق في', overdue: 'متأخر السداد', ret: 'مرتجع مبيعات', chqS: ['قيد التحصيل', 'محصَّل', 'مرتجع'], more: 'عرض المزيد', readOnly: 'هذه الصفحة للاطلاع فقط.', by: 'بواسطة', disc: 'الخصم', vat: 'ضريبة القيمة المضافة', inv: 'فاتورة رقم', of: 'من' },
+    tr: { supTitle: 'Mağazanın sizden aldıkları', supOwes: 'Mağazadaki alacağınız', supBought: 'Sizden aldı', supPaid: 'Size ödedi', supNetOwe: 'Net: borcunuz', supNetYours: 'Net: alacağınız', supPur: 'Alış faturası', supRet: 'İade', acctAt: 'Hesabınız:', hello: 'Merhaba', enterPin: 'Giriş kodunu yazın: telefon numaranızın son 4 hanesi (mağaza size başka bir kod vermediyse).', gone: 'Bu bağlantı geçersiz veya mağaza tarafından durduruldu.', pin: 'Kod yanlış. 5 denemeden {n} hakkınız kaldı, sonra bağlantı durur.', stopped: 'Bu bağlantı 5 yanlış denemeden sonra durdu. Mağazadan yeni bir bağlantı isteyin.', busy: 'Bu cihazdan çok fazla deneme. Bir saat sonra tekrar deneyin.', net: 'Bağlanılamadı. İnterneti kontrol edip tekrar deneyin.', updated: 'Mağazadaki hesabınız, şu an kayıtlı olduğu haliyle.', owe: 'Kalan borcunuz', credit: 'Alacağınız', settled: 'Hesap kapalı', invoiced: 'Satışlar', paid: 'Ödenen', invs: 'Faturalar', pays: 'Ödemeler', inst: 'Taksitler', chq: 'Çekler', none: 'Yok', paidInst: 'Ödendi', due: 'Vadesi', overdue: 'Gecikmiş', ret: 'İade', chqS: ['Portföyde', 'Tahsil edildi', 'Karşılıksız'], more: 'Daha fazla', readOnly: 'Bu sayfa yalnızca görüntüleme içindir.', by: 'Hazırlayan:', disc: 'İndirim', vat: 'KDV', inv: 'Fatura', of: '/' },
+    en: { supTitle: 'What the shop bought from you', supOwes: 'The shop owes you', supBought: 'Bought from you', supPaid: 'Paid to you', supNetOwe: 'Net: you owe', supNetYours: 'Net: owed to you', supPur: 'Purchase', supRet: 'Return', acctAt: 'Your account at', hello: 'Hello', enterPin: 'Enter your code: the last 4 digits of your phone number, unless the shop gave you another code.', gone: 'This link is not valid, or the shop has stopped it.', pin: 'Wrong code. {n} of 5 tries left; then the link stops.', stopped: 'This link stopped after 5 wrong tries. Ask the shop for a new link.', busy: 'Too many tries from this device. Try again in an hour.', net: "Couldn't connect. Check the internet and try again.", updated: 'Your account with the shop, as it stands now.', owe: 'You owe', credit: 'In your favour', settled: 'All settled', invoiced: 'Sales', paid: 'Paid', invs: 'Invoices', pays: 'Payments', inst: 'Instalments', chq: 'Cheques', none: 'None', paidInst: 'Paid', due: 'Due', overdue: 'Overdue', ret: 'Return', chqS: ['In hand', 'Cleared', 'Returned'], more: 'Show more', readOnly: 'This page is for viewing only.', by: 'Made with', disc: 'Discount', vat: 'VAT', inv: 'Invoice', of: 'of' }
   };
   var SYM = { TRY: '₺', USD: '$', EUR: '€', GBP: '£', SAR: 'ر.س', AED: 'د.إ', SYP: 'ل.س', IQD: 'د.ع', EGP: 'ج.م', JOD: 'د.أ', KWD: 'د.ك', QAR: 'ر.ق', LBP: 'ل.ل' };
   var token = (location.hash || '').replace(/^#/, '').trim();
@@ -114,7 +115,7 @@ footer a{color:var(--muted)}
   var n = function (v) { var x = typeof v === 'string' ? parseFloat(v) : Number(v == null ? 0 : v); return isFinite(x) ? x : 0; };
   var r2 = function (x) { return Math.round((x + Number.EPSILON) * 100) / 100; };
   var code = function (c) { return typeof c === 'string' && c.trim() ? c.trim().toUpperCase() : 'TRY'; };
-  var money = function (v, c) { var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); return (v < 0 ? '−' : '') + (SYM[c] || c) + ' ' + s; };
+  var money = function (v, c) { var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); return (v < 0 ? '−' : '') + (SYM[c] || esc(c)) + ' ' + s; }; // the currency is the shop's own text: never shown as page code
   var date = function (d) { return d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : ''; };
   // the same rules as the app (fx.ts): a document counts in its own currency
   function bInv(i) { var tl = n(i.total), c = code(i.currency); if (i.fx === false || c === 'TRY') return ['TRY', tl]; var r = n(i.rate); return [c, i.total_cur != null ? n(i.total_cur) : i.doc && i.doc.total != null ? n(i.doc.total) : r > 0 ? tl / r : 0]; }
@@ -164,6 +165,13 @@ footer a{color:var(--muted)}
       if (!localStorage.getItem('amimar_cl') && j.lang != null) lang = ['ar', 'tr', 'en'][j.lang] || lang;
       $('gate').classList.add('hidden'); $('acct').classList.remove('hidden'); $('hero').classList.remove('hidden');
       apply();
+      // he is also the shop's supplier: what the shop bought from him (amimar_mobile_v57.sql; nothing shown without it)
+      fetch(SB + '/rest/v1/rpc/amimar_cportal_supplier', {
+        method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_token: token, p_pin: pin })
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+        if (s && s.linked && Array.isArray(s.purchases) && Array.isArray(s.payments)) { data.sup = s; render(); }
+      }).catch(function () {});
     }).catch(function () {
       boxes.forEach(function (b) { b.disabled = false; }); $('err').textContent = T[lang].net;
     });
@@ -185,7 +193,30 @@ footer a{color:var(--muted)}
       html += '<div class="bal"><div><div class="t">' + lbl + '</div><div class="muted">' + t.invoiced + ' <span class="num">' + money(r2(acc[c].inv), c) + '</span> · ' + t.paid + ' <span class="num">' + money(r2(acc[c].paid), c) + '</span></div></div>' +
         '<div class="big ' + (rem > 0.009 ? 'late' : 'ok') + '">' + money(Math.abs(rem), c) + '</div></div>';
     });
+    // he is also the shop's supplier: what the shop owes him, and what is left between them, per currency
+    var sp = d.sup, owes = {};
+    if (sp) {
+      sp.purchases.forEach(function (x) { var b = bInv(x); owes[b[0]] = (owes[b[0]] || 0) + b[1]; });
+      sp.payments.forEach(function (x) { var b = bPay(x); owes[b[0]] = (owes[b[0]] || 0) - b[1]; });
+      Object.keys(owes).sort().forEach(function (c) {
+        var mine = r2(owes[c]); if (Math.abs(mine) < 0.01) return;
+        var net = r2((acc[c] ? acc[c].inv - acc[c].paid : 0) - mine);
+        html += '<div class="bal"><div><div class="t">' + t.supOwes + '</div><div class="muted">' + (net > 0.009 ? t.supNetOwe : t.supNetYours) + ' <span class="num">' + (money(Math.abs(net), c)) + '</span></div></div>' +
+          '<div class="big ok">' + (money(mine, c)) + '</div></div>';
+      });
+    }
     $('bal').innerHTML = html || '<p class="muted">' + t.none + '</p>';
+    $('supCard').classList.toggle('hidden', !sp);
+    if (sp) {
+      var rows = sp.purchases.map(function (x) {
+        var b = bInv(x), items = Array.isArray(x.items) ? x.items.map(function (it) { return '<div><span>' + esc(it.name) + ' × ' + esc(it.qty) + (it.unit ? ' ' + esc(it.unit) : '') + '</span><span class="num">' + (money(n(it.qty) * n(it.price), b[0])) + '</span></div>'; }).join('') : '';
+        return { d: x.date || '', h: '<details><summary><span><span class="t">' + t.supPur + ' ' + esc(x.number || '') + '</span> <span class="muted">' + date(x.date) + '</span></span><span class="num">' + (money(b[1], b[0])) + '</span></summary>' + (items ? '<div class="items">' + items + '</div>' : '') + '</details>' };
+      }).concat(sp.payments.map(function (x) {
+        var b = bPay(x);
+        return { d: x.date || '', h: '<div class="row"><div><span class="t">' + (x.is_return ? t.supRet : esc(x.method || t.supPaid)) + '</span> <span class="muted">' + date(x.date) + '</span></div><div class="num ok">' + (money(b[1], b[0])) + '</div></div>' };
+      })).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+      $('sup').innerHTML = rows.length ? rows.slice(0, 80).map(function (r) { return r.h; }).join('') : '<p class="muted">' + t.none + '</p>';
+    }
     // instalments
     var today = new Date().toISOString().slice(0, 10);
     $('instCard').classList.toggle('hidden', !d.installments.length);
