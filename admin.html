@@ -349,6 +349,13 @@ small.cu{color:var(--green)!important;font-weight:700}
 .er .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .er details{margin-top:8px}.er summary{cursor:pointer;font-size:12.5px;color:var(--green);font-weight:800}
 .er pre{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;font-size:11.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:220px;overflow:auto;margin:6px 0 0}
+.er .ex{margin:0 0 8px;padding:9px 11px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+.er .ex .h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px}
+.er .ex p{margin:4px 0 0;font-size:13px;line-height:1.7}
+.er .ex .do{color:var(--muted)}
+.er .tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.tag.ok{background:#E3F2EA;color:#1E8A5E}.tag.watch{background:#FBF0DC;color:#9A6A12}.tag.bad{background:#FBE3DF;color:#B03A2E}
+.er .m.orig{font-weight:600;font-size:12.5px;opacity:.75}
 .app-p{color:#1E8A5E}.app-d{color:#2563EB}
 .atiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .atile{border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;text-align:start;cursor:pointer;font:inherit;color:var(--ink)}
@@ -1438,16 +1445,43 @@ small.cu{color:var(--green)!important;font-weight:700}
     $('errSub').textContent = errs.length ? `آخر 30 يوماً · ${total} مرة` : 'آخر 30 يوماً · لا أعطال';
     b.classList.toggle('hide', !errs.length);
   }
+
+  // the error in plain Arabic: what happened, and what to do (the original text stays under it)
+  const ERR_RULES = [
+    [/google returned dismiss|dismiss/i, 'ok', 'أُغلقت صفحة الدخول بغوغل', 'فتح المشترك صفحة غوغل ثم أغلقها، أو رجع منها قبل أن يُكمل الدخول.', 'لا يحتاج عملاً. إن تكرر عند المشترك نفسه، اسأله إن كانت لديه مشكلة في الدخول.'],
+    [/access_denied/i, 'watch', 'رفض غوغل الدخول', 'وصل المشترك إلى غوغل لكن الدخول لم يُقبل: غالباً ضغط «إلغاء» في صفحة الموافقة، أو أن حسابه تابع لشركة أو مدرسة تمنع ذلك، أو حساب طفل تحت إشراف الأهل.', 'اطلب منه أن يحاول مرة أخرى ويضغط «متابعة»، أو أن يدخل بحساب غوغل آخر، وأن يحدّث التطبيق.'],
+    [/ticket|401|unauthori[sz]ed|jwt|expired|refresh.?token|invalid.?grant|session/i, 'watch', 'انتهت جلسة الدخول ولم تتجدد', 'البرنامج لم يستطع تجديد دخول المشترك إلى حسابه (غالباً بعد انقطاع طويل عن الإنترنت أو تغيير كلمة السر).', 'يكفي أن يخرج المشترك من حسابه ثم يدخل من جديد. إن تكرر كثيراً عند عدة مشتركين، أخبر Claude.'],
+    [/network|fetch|timed? ?out|timeout|no such host|name.?resolution|socket|connection|unreachable|offline|httprequestexception|eai_again|enotfound/i, 'ok', 'انقطاع أو ضعف في الإنترنت', 'لم يصل البرنامج إلى الخادم لحظتها لأن الاتصال كان مقطوعاً أو بطيئاً.', 'لا يحتاج عملاً؛ البرنامج يعيد المحاولة وحده عند عودة الاتصال.'],
+    [/database is locked|sqlite.*busy|locked/i, 'watch', 'قاعدة البيانات كانت مشغولة', 'حاول البرنامج الحفظ بينما كانت قاعدة البيانات مشغولة بعملية أخرى (نسخة احتياطية أو برنامج مضاد فيروسات).', 'غالباً لا يحتاج عملاً. إن تكرر عند المشترك نفسه، قد يكون مضاد الفيروسات يفحص مجلد البيانات.'],
+    [/access to the path|unauthorizedaccess|permission denied|eacces|eperm/i, 'watch', 'لا صلاحية على ملف أو مجلد', 'منع ويندوز أو مضاد الفيروسات البرنامج من قراءة ملف أو الكتابة فيه.', 'اطلب من المشترك إضافة مجلد البرنامج إلى استثناءات مضاد الفيروسات، أو تشغيل الكمبيوتر من جديد.'],
+    [/not enough space|disk full|enospc|no space/i, 'bad', 'القرص ممتلئ', 'لا توجد مساحة كافية على جهاز المشترك للحفظ أو للنسخ الاحتياطي.', 'اطلب منه تفريغ مساحة على القرص؛ بياناته لم تُحذف.'],
+    [/integrity/i, 'bad', 'فحص سلامة البيانات وجد خللاً', 'فحص البرنامج قاعدة بيانات المشترك عند التشغيل ووجد شيئاً غير متطابق (مثل قيد أو رصيد).', 'أرسل هذا العطل لـClaude ليفحصه؛ لا تطلب من المشترك حذف أي شيء.'],
+    [/out ?of ?memory|outofmemory/i, 'bad', 'نفدت ذاكرة الجهاز', 'جهاز المشترك لم يعد لديه ذاكرة كافية أثناء العمل.', 'اطلب منه إغلاق البرامج الأخرى أو إعادة تشغيل الجهاز.'],
+    [/update|setup|installer|signature/i, 'watch', 'مشكلة في التحديث', 'لم يكتمل تنزيل التحديث أو تثبيته عند المشترك، وبقيت نسخته السابقة تعمل وبياناته سليمة.', 'يمكنه إعادة المحاولة من الإعدادات، أو تنزيل البرنامج من الموقع وتثبيته فوق النسخة الحالية.'],
+  ];
+  const ERR_WHERE = { 'crash': 'توقف البرنامج', 'background task': 'مهمة في الخلفية', 'start: database': 'عند فتح قاعدة البيانات', 'integrity check': 'فحص السلامة عند التشغيل', 'avalonia': 'نسخة الماك' };
+  const ERR_WORDS = { 'google-return': 'الرجوع من غوغل', 'google-no-answer': 'انتظار رد غوغل', 'apple-return': 'الرجوع من أبل' };
+  const whereTxt = w => ERR_WHERE[w] || String(w).replace(/[a-z]+(?:-[a-z]+)+/gi, t => ERR_WORDS[t] || t);
+  function explainErr(e) {
+    const text = (e.message || '') + ' ' + (e.screen || '');
+    for (const [re, lvl, title, what, todo] of ERR_RULES) if (re.test(text)) return { lvl, title, what, todo };
+    return { lvl: 'watch', title: 'خطأ غير مصنّف', what: 'خطأ لم يُشرح بعد في هذه الصفحة.', todo: 'أرسل صورته لـClaude ليشرحه ويضيف شرحه هنا.' };
+  }
+  const LVL_TXT = { ok: 'لا يحتاج عملاً', watch: 'للمتابعة', bad: 'مهم' };
   function drawErrList() {
     const box = $('errList'); box.textContent = '';
     if (!errs.length) { box.append(el('div', 'empty', 'لا أعطال')); return; }
     for (const e of errs) {
       const c = el('div', 'er');
-      c.append(el('div', 'm', e.message || ''));
+      const x = explainErr(e), ex = el('div', 'ex'), h = el('div', 'h');
+      h.append(el('span', 'tag ' + x.lvl, LVL_TXT[x.lvl]), el('span', '', x.title));
+      ex.append(h, el('p', '', x.what), el('p', 'do', 'ما العمل: ' + x.todo));
+      c.append(ex);
+      c.append(el('div', 'm orig', e.message || ''));
       const m = el('div', 'meta');
       m.append(el('b', e.app === 'desktop' ? 'app-d' : 'app-p', e.app === 'desktop' ? 'الحاسوب' : 'الهاتف'));
       if (e.version) { const v = el('span', '', 'النسخة '); v.append(el('b', '', iso(e.version))); m.append(v); }
-      if (e.screen) { const v = el('span', '', 'الشاشة: '); v.append(el('b', '', iso(e.screen))); m.append(v); }
+      if (e.screen) { const v = el('span', '', 'الشاشة: '); v.append(el('b', '', iso(whereTxt(e.screen)))); m.append(v); }
       m.append(el('span', '', `${e.hits} مرة · ${e.users === 1 || e.users === '1' ? 'مشترك واحد' : e.users + ' مشتركين'}`));
       m.append(el('span', '', 'آخر مرة ' + whenTxt(e.last_at)));
       if (e.platform) m.append(el('span', '', iso(e.platform)));
