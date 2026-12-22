@@ -528,6 +528,15 @@ small.cu{color:var(--green)!important;font-weight:700}
         <input id="nName" type="text" autocomplete="off">
         <div class="dacts"><button class="btn b-green" id="nGo">إنشاء الحساب</button><button class="btn b-line hide" id="nCopy">نسخ رسالة واتساب</button></div>
         <div class="msg" id="nMsg"></div>
+        <div id="nConf" class="hide">
+          <p class="hint tiny">يصل الزبون رمز تأكيد على بريده. اطلبه منه على واتساب واكتبه هنا، فتتأكد أن البريد بريده ويُفعَّل الحساب.</p>
+          <label for="nCEmail">بريد الحساب</label>
+          <input id="nCEmail" type="email" dir="ltr" autocomplete="off">
+          <label for="nCode">رمز التأكيد من الزبون</label>
+          <input id="nCode" type="text" dir="ltr" inputmode="numeric" maxlength="10" autocomplete="off">
+          <div class="dacts"><button class="btn b-green" id="nVerify">تأكيد الحساب</button><button class="btn b-line" id="nResend">إعادة إرسال الرمز</button></div>
+          <div class="msg" id="nCMsg"></div>
+        </div>
       </section>
     </div></div>
     <div class="tab hide" id="t-profit"><div class="row2 one">
@@ -1345,17 +1354,54 @@ small.cu{color:var(--green)!important;font-weight:700}
           : /rate|limit|too many/i.test(t) ? 'محاولات كثيرة — انتظر دقيقة ثم أعد'
           : /email/i.test(t) ? 'البريد غير مقبول' : (t.trim() || 'تعذّر إنشاء الحساب'));
       }
-      // e-mail confirmation on: the account waits for the customer to confirm by e-mail
+      // e-mail confirmation on: the customer gets a code by e-mail and sends it to the admin, who types it below —
+      // that proves the e-mail is the customer's (security review 22 Dec 2026)
       const waiting = !j.access_token && !(j.session && j.session.access_token);
       lastNew = { email, pass };
-      show(m, waiting ? `أُنشئ ${email} — يصله بريد تأكيد، وبعد تأكيده يدخل` : `أُنشئ ${email} ✓ بدأ الفترة المجانية`, true);
-      $('nCopy').classList.remove('hide');
+      show(m, waiting ? `أُنشئ ${email} — بانتظار رمز التأكيد من الزبون` : `أُنشئ ${email} ✓ بدأ الفترة المجانية`, true);
+      if (waiting) { $('nCEmail').value = email; $('nCode').value = ''; $('nCMsg').textContent = ''; $('nConf').classList.remove('hide'); $('nCode').focus(); }
+      else $('nCopy').classList.remove('hide');
       $('nEmail').value = ''; $('nName').value = ''; $('nPass').value = genPass();
       await load().catch(() => {});
       const nr = rowOf(email); if (nr) selectAccount(nr); else $('fEmail').value = email;
     } catch (e) { show(m, e.message, false); }
     finally { b.disabled = false; }
   });
+  // confirm a new account with the code the customer received (the server's verify; the customer's session it returns is dropped)
+  $('nVerify').addEventListener('click', async () => {
+    const email = $('nCEmail').value.trim().toLowerCase(), code = $('nCode').value.trim(), m = $('nCMsg');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show(m, 'اكتب بريداً صحيحاً', false); return; }
+    if (!/^\d{6,10}$/.test(code)) { show(m, 'اكتب الرمز كما وصل الزبون (أرقام فقط)', false); return; }
+    const b = $('nVerify'); b.disabled = true;
+    try {
+      const r = await fetch(`${URL_}/auth/v1/verify`, {
+        method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'signup', email, token: code }),
+      });
+      if (!r.ok) throw new Error('الرمز غير صحيح أو انتهت صلاحيته — اضغط «إعادة إرسال الرمز»');
+      show(m, `تأكّد حساب ${email} ✓ يستطيع الزبون الدخول الآن`, true);
+      $('nCode').value = '';
+      if (lastNew && lastNew.email === email) $('nCopy').classList.remove('hide');
+      try { await rpc('amimar_admin_note', { p_action: 'confirm_email', p_detail: { email } }); } catch {}
+      await load().catch(() => {});
+    } catch (e) { show(m, e.message, false); }
+    finally { b.disabled = false; }
+  });
+  $('nResend').addEventListener('click', async () => {
+    const email = $('nCEmail').value.trim().toLowerCase(), m = $('nCMsg');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show(m, 'اكتب بريداً صحيحاً', false); return; }
+    const b = $('nResend'); b.disabled = true;
+    try {
+      const r = await fetch(`${URL_}/auth/v1/resend`, {
+        method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'signup', email }),
+      });
+      if (!r.ok) throw new Error(r.status === 429 ? 'محاولات كثيرة — انتظر دقيقة ثم أعد' : 'تعذّر إرسال الرمز');
+      show(m, `أُرسل رمز جديد إلى ${email}`, true);
+    } catch (e) { show(m, e.message, false); }
+    finally { b.disabled = false; }
+  });
+
   $('nCopy').addEventListener('click', async () => {
     if (!lastNew) return;
     const text = `أهلاً بك في Amimar 👋\nأنشأنا لك حساباً، وتبدأ الآن الفترة المجانية.\n\nالبريد: ${lastNew.email}\nكلمة المرور المؤقتة: ${lastNew.pass}\n\n1) نزّل التطبيق: https://amimar.app\n2) سجّل الدخول بالبريد وكلمة المرور.\n3) غيّر كلمة المرور: من شاشة الدخول اضغط «نسيت كلمة المرور؟» واكتب بريدك، يصلك رمز تضع به كلمة مرور جديدة.\n\nلأي سؤال راسلنا هنا.`;
@@ -1448,6 +1494,7 @@ small.cu{color:var(--green)!important;font-weight:700}
 
   // the error in plain Arabic: what happened, and what to do (the original text stays under it)
   const ERR_RULES = [
+    [/unable to open url|could not open url|can't open url/i, 'ok', 'تعذّر فتح رابط على الجهاز', 'ضغط المشترك زراً يفتح رابطاً (واتساب أو هاتف أو بريد أو الموقع)، ورفض جهازه فتحه، كآيباد بلا تطبيق واتساب أو هاتف.', 'لا يحتاج عملاً. من نسخة الهاتف القادمة يفتح الرابط داخل التطبيق، أو يُعرض الرقم أو البريد لنسخه.'],
     [/google returned dismiss|dismiss/i, 'ok', 'أُغلقت صفحة الدخول بغوغل', 'فتح المشترك صفحة غوغل ثم أغلقها، أو رجع منها قبل أن يُكمل الدخول.', 'لا يحتاج عملاً. إن تكرر عند المشترك نفسه، اسأله إن كانت لديه مشكلة في الدخول.'],
     [/access_denied/i, 'watch', 'رفض غوغل الدخول', 'وصل المشترك إلى غوغل لكن الدخول لم يُقبل: غالباً ضغط «إلغاء» في صفحة الموافقة، أو أن حسابه تابع لشركة أو مدرسة تمنع ذلك، أو حساب طفل تحت إشراف الأهل.', 'اطلب منه أن يحاول مرة أخرى ويضغط «متابعة»، أو أن يدخل بحساب غوغل آخر، وأن يحدّث التطبيق.'],
     [/ticket|401|unauthori[sz]ed|jwt|expired|refresh.?token|invalid.?grant|session/i, 'watch', 'انتهت جلسة الدخول ولم تتجدد', 'البرنامج لم يستطع تجديد دخول المشترك إلى حسابه (غالباً بعد انقطاع طويل عن الإنترنت أو تغيير كلمة السر).', 'يكفي أن يخرج المشترك من حسابه ثم يدخل من جديد. إن تكرر كثيراً عند عدة مشتركين، أخبر Claude.'],
