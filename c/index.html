@@ -105,6 +105,33 @@ footer a{color:var(--muted)}
     tr: { supTitle: 'Mağazanın sizden aldıkları', supOwes: 'Mağazadaki alacağınız', supBought: 'Sizden aldı', supPaid: 'Size ödedi', supNetOwe: 'Net: borcunuz', supNetYours: 'Net: alacağınız', supPur: 'Alış faturası', supRet: 'İade', acctAt: 'Hesabınız:', hello: 'Merhaba', enterPin: 'Giriş kodunu yazın: telefon numaranızın son 4 hanesi (mağaza size başka bir kod vermediyse).', gone: 'Bu bağlantı geçersiz veya mağaza tarafından durduruldu.', pin: 'Kod yanlış. 5 denemeden {n} hakkınız kaldı, sonra bağlantı durur.', stopped: 'Bu bağlantı 5 yanlış denemeden sonra durdu. Mağazadan yeni bir bağlantı isteyin.', busy: 'Bu cihazdan çok fazla deneme. Bir saat sonra tekrar deneyin.', net: 'Bağlanılamadı. İnterneti kontrol edip tekrar deneyin.', updated: 'Mağazadaki hesabınız, şu an kayıtlı olduğu haliyle.', owe: 'Kalan borcunuz', credit: 'Alacağınız', settled: 'Hesap kapalı', invoiced: 'Satışlar', paid: 'Ödenen', invs: 'Faturalar', pays: 'Ödemeler', inst: 'Taksitler', chq: 'Çekler', none: 'Yok', paidInst: 'Ödendi', due: 'Vadesi', overdue: 'Gecikmiş', ret: 'İade', chqS: ['Portföyde', 'Tahsil edildi', 'Karşılıksız'], more: 'Daha fazla', readOnly: 'Bu sayfa yalnızca görüntüleme içindir.', by: 'Hazırlayan:', disc: 'İndirim', vat: 'KDV', inv: 'Fatura', of: '/' },
     en: { supTitle: 'What the shop bought from you', supOwes: 'The shop owes you', supBought: 'Bought from you', supPaid: 'Paid to you', supNetOwe: 'Net: you owe', supNetYours: 'Net: owed to you', supPur: 'Purchase', supRet: 'Return', acctAt: 'Your account at', hello: 'Hello', enterPin: 'Enter your code: the last 4 digits of your phone number, unless the shop gave you another code.', gone: 'This link is not valid, or the shop has stopped it.', pin: 'Wrong code. {n} of 5 tries left; then the link stops.', stopped: 'This link stopped after 5 wrong tries. Ask the shop for a new link.', busy: 'Too many tries from this device. Try again in an hour.', net: "Couldn't connect. Check the internet and try again.", updated: 'Your account with the shop, as it stands now.', owe: 'You owe', credit: 'In your favour', settled: 'All settled', invoiced: 'Sales', paid: 'Paid', invs: 'Invoices', pays: 'Payments', inst: 'Instalments', chq: 'Cheques', none: 'None', paidInst: 'Paid', due: 'Due', overdue: 'Overdue', ret: 'Return', chqS: ['In hand', 'Cleared', 'Returned'], more: 'Show more', readOnly: 'This page is for viewing only.', by: 'Made with', disc: 'Discount', vat: 'VAT', inv: 'Invoice', of: 'of' }
   };
+  // a payment's method is the word the shop typed or picked in its own language: shown in the language chosen here
+  var PM = [
+    [['نقدي', 'نقداً', 'نقدا', 'Nakit', 'Cash'], ['نقداً', 'Nakit', 'Cash']],
+    [['تحويل بنكي', 'تحويل', 'Banka havalesi', 'Havale', 'Bank transfer', 'Transfer'], ['تحويل بنكي', 'Banka havalesi', 'Bank transfer']],
+    [['شيك', 'Çek', 'Cheque', 'Check'], ['شيك', 'Çek', 'Cheque']],
+    [['بطاقة', 'Kart', 'Card'], ['بطاقة', 'Kart', 'Card']],
+    [['قسط', 'Taksit', 'Installment', 'Instalment'], ['قسط', 'Taksit', 'Instalment']],
+    [['مقاصة', 'Mahsup', 'Offset'], ['مقاصة', 'Mahsup', 'Offset']],
+    [['مرتجع', 'İade', 'Return'], ['مرتجع', 'İade', 'Return']],
+    [['شطب دين معدوم', 'Değersiz alacak kaydı', 'Bad debt write-off'], ['شطب دين معدوم', 'Değersiz alacak kaydı', 'Bad debt write-off']],
+    [['استرداد دين معدوم', 'تحصيل دين معدوم', 'Değersiz alacağın geri kazanılması', 'Değersiz alacak tahsilatı', 'Bad debt recovered', 'Collected on a written-off debt'], ['تحصيل دين معدوم', 'Değersiz alacak tahsilatı', 'Collected on a written-off debt']],
+    [['أخرى', 'Diğer', 'Other'], ['أخرى', 'Diğer', 'Other']],
+    [['بيع تجزئة', 'Perakende satış', 'Retail sales'], ['بيع تجزئة', 'Perakende satış', 'Retail sale']]
+  ];
+  var method = function (m, dflt) {
+    var w = String(m == null ? '' : m).trim(); if (!w) return dflt;
+    var li = lang === 'tr' ? 1 : lang === 'en' ? 2 : 0, lw = w.toLocaleLowerCase('tr');
+    for (var i = 0; i < PM.length; i++) for (var j = 0; j < PM[i][0].length; j++) if (PM[i][0][j].toLocaleLowerCase('tr') === lw) return PM[i][1][li];
+    return esc(w); // a word the shop wrote itself
+  };
+  // the quick colours of a model invoice (the same list in the apps): shown in the language chosen here; other colours as written
+  var COLS = [["أسود", "SİYAH", "BLACK"], ["أبيض", "BEYAZ", "WHITE"], ["أوف وايت", "EKRU", "ECRU"], ["بيج", "BEJ", "BEIGE"], ["حجري", "TAŞ", "STONE"], ["رمادي", "GRİ", "GREY"], ["فحمي", "ANTRASİT", "ANTHRACITE"], ["كحلي", "LACİVERT", "NAVY"], ["بني", "KAHVE", "BROWN"], ["فيزون", "VİZON", "MINK"], ["خاكي", "HAKİ", "KHAKI"], ["خمري", "MÜRDÜM", "PLUM"], ["عنابي", "BORDO", "BURGUNDY"], ["أحمر", "KIRMIZI", "RED"]];
+  var color = function (c) {
+    var w = String(c == null ? '' : c).trim(), lw = w.toLocaleUpperCase('tr'), li = lang === 'tr' ? 1 : lang === 'en' ? 2 : 0;
+    for (var i = 0; i < COLS.length; i++) if (COLS[i][0] === w || COLS[i][1] === lw || COLS[i][2] === w.toUpperCase()) return COLS[i][li];
+    return esc(w);
+  };
   var SYM = { TRY: '₺', USD: '$', EUR: '€', GBP: '£', SAR: 'ر.س', AED: 'د.إ', SYP: 'ل.س', IQD: 'د.ع', EGP: 'ج.م', JOD: 'د.أ', KWD: 'د.ك', QAR: 'ر.ق', LBP: 'ل.ل' };
   var token = (location.hash || '').replace(/^#/, '').trim();
   var nav = (navigator.language || 'ar').slice(0, 2);
@@ -118,7 +145,7 @@ footer a{color:var(--muted)}
   var n = function (v) { var x = typeof v === 'string' ? parseFloat(v) : Number(v == null ? 0 : v); return isFinite(x) ? x : 0; };
   var r2 = function (x) { return Math.round((x + Number.EPSILON) * 100) / 100; };
   var code = function (c) { return typeof c === 'string' && c.trim() ? c.trim().toUpperCase() : 'TRY'; };
-  var money = function (v, c) { var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); return (v < 0 ? '−' : '') + (SYM[c] || esc(c)) + ' ' + s; }; // the currency is the shop's own text: never shown as page code
+  var money = function (v, c) { var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); var sy = SYM[c]; if (sy && lang !== 'ar' && /[\u0600-\u06FF]/.test(sy)) sy = c; return (v < 0 ? '−' : '') + (sy || esc(c)) + ' ' + s; }; // the currency is the shop's own text: never shown as page code
   var date = function (d) { return d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : ''; };
   // the same rules as the app (fx.ts): a document counts in its own currency
   function bInv(i) { var tl = n(i.total), c = code(i.currency); if (i.fx === false || c === 'TRY') return [HOME, tl]; var r = n(i.rate); return [c, i.total_cur != null ? n(i.total_cur) : i.doc && i.doc.total != null ? n(i.doc.total) : r > 0 ? tl / r : 0]; }
@@ -217,7 +244,7 @@ footer a{color:var(--muted)}
         return { d: x.date || '', h: '<details><summary><span><span class="t">' + t.supPur + ' ' + esc(x.number || '') + '</span> <span class="muted">' + date(x.date) + '</span></span><span class="num">' + (money(b[1], b[0])) + '</span></summary>' + (items ? '<div class="items">' + items + '</div>' : '') + '</details>' };
       }).concat(sp.payments.map(function (x) {
         var b = bPay(x);
-        return { d: x.date || '', h: '<div class="row"><div><span class="t">' + (x.is_return ? t.supRet : esc(x.method || t.supPaid)) + '</span> <span class="muted">' + date(x.date) + '</span></div><div class="num ok">' + (money(b[1], b[0])) + '</div></div>' };
+        return { d: x.date || '', h: '<div class="row"><div><span class="t">' + (x.is_return ? t.supRet : method(x.method, t.supPaid)) + '</span> <span class="muted">' + date(x.date) + '</span></div><div class="num ok">' + (money(b[1], b[0])) + '</div></div>' };
       })).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
       $('sup').innerHTML = rows.length ? rows.slice(0, 80).map(function (r) { return r.h; }).join('') : '<p class="muted">' + t.none + '</p>';
     }
@@ -240,7 +267,7 @@ footer a{color:var(--muted)}
     $('invs').innerHTML = invs.length ? invs.map(function (i) {
       var b = bInv(i), doc = i.doc || {}, lines = '';
       if (Array.isArray(doc.items)) lines = doc.items.map(function (it) { return '<div><span>' + esc(it.name) + ' × ' + esc(it.qty) + (it.unit ? ' ' + esc(it.unit) : '') + '</span><span class="num">' + money(n(it.qty) * n(it.price), b[0]) + '</span></div>'; }).join('');
-      else if (Array.isArray(doc.lines)) lines = doc.lines.map(function (l) { return '<div><span>' + esc(doc.model_name || '') + ' ' + esc(l.c || '') + ' × ' + esc(l.q) + '</span><span class="num">' + money(n(l.q) * n(doc.price), b[0]) + '</span></div>'; }).join('');
+      else if (Array.isArray(doc.lines)) lines = doc.lines.map(function (l) { return '<div><span>' + esc(doc.model_name || '') + ' ' + color(l.c) + ' × ' + esc(l.q) + '</span><span class="num">' + money(n(l.q) * n(doc.price), b[0]) + '</span></div>'; }).join('');
       if (n(doc.discount) > 0) lines += '<div><span>' + t.disc + '</span><span class="num">' + money(-n(doc.discount), b[0]) + '</span></div>';
       if (n(doc.vat) > 0) lines += '<div><span>' + t.vat + ' ' + n(doc.vat_pct) + '%</span><span class="num">' + money(n(doc.vat), b[0]) + '</span></div>';
       return '<details><summary><span><span class="t">' + t.inv + ' ' + esc(i.number || '') + '</span> <span class="muted">' + date(i.date) + '</span></span><span class="num">' + money(b[1], b[0]) + '</span></summary>' + (lines ? '<div class="items">' + lines + '</div>' : '') + '</details>';
@@ -249,7 +276,7 @@ footer a{color:var(--muted)}
     // payments
     $('pays').innerHTML = d.payments.length ? d.payments.slice(0, 60).map(function (p) {
       var b = bPay(p);
-      return '<div class="row"><div><span class="t">' + (p.is_return ? t.ret : esc(p.method || t.paid)) + '</span> <span class="muted">' + date(p.date) + '</span></div><div class="num ok">' + money(b[1], b[0]) + '</div></div>';
+      return '<div class="row"><div><span class="t">' + (p.is_return ? t.ret : method(p.method, t.paid)) + '</span> <span class="muted">' + date(p.date) + '</span></div><div class="num ok">' + money(b[1], b[0]) + '</div></div>';
     }).join('') : '<p class="muted">' + t.none + '</p>';
   }
 
