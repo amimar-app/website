@@ -110,6 +110,9 @@ footer a{color:var(--muted)}
   var nav = (navigator.language || 'ar').slice(0, 2);
   var lang = localStorage.getItem('amimar_cl') || (nav === 'tr' ? 'tr' : nav === 'en' ? 'en' : 'ar');
   var data = null, shown = 20;
+  // the shop's own currency: its documents are stored in «TRY» when they are in it (a shop in dollars has $ there)
+  var HOME = 'TRY';
+  var hc = function (c) { return c === 'TRY' ? HOME : c; };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var n = function (v) { var x = typeof v === 'string' ? parseFloat(v) : Number(v == null ? 0 : v); return isFinite(x) ? x : 0; };
@@ -118,8 +121,8 @@ footer a{color:var(--muted)}
   var money = function (v, c) { var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); return (v < 0 ? '−' : '') + (SYM[c] || esc(c)) + ' ' + s; }; // the currency is the shop's own text: never shown as page code
   var date = function (d) { return d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : ''; };
   // the same rules as the app (fx.ts): a document counts in its own currency
-  function bInv(i) { var tl = n(i.total), c = code(i.currency); if (i.fx === false || c === 'TRY') return ['TRY', tl]; var r = n(i.rate); return [c, i.total_cur != null ? n(i.total_cur) : i.doc && i.doc.total != null ? n(i.doc.total) : r > 0 ? tl / r : 0]; }
-  function bPay(p) { var tl = n(p.amount), c = code(p.currency); if (p.fx === false) return ['TRY', tl]; var ap = p.apply_cur ? code(p.apply_cur) : ''; if (ap && ap !== c && n(p.apply_amount) > 0) return [ap, n(p.apply_amount)]; if (c === 'TRY') return ['TRY', tl]; var r = n(p.rate); return [c, p.amount_cur != null ? n(p.amount_cur) : r > 0 ? tl / r : 0]; }
+  function bInv(i) { var tl = n(i.total), c = code(i.currency); if (i.fx === false || c === 'TRY') return [HOME, tl]; var r = n(i.rate); return [c, i.total_cur != null ? n(i.total_cur) : i.doc && i.doc.total != null ? n(i.doc.total) : r > 0 ? tl / r : 0]; }
+  function bPay(p) { var tl = n(p.amount), c = code(p.currency); if (p.fx === false) return [HOME, tl]; var ap = p.apply_cur ? code(p.apply_cur) : ''; if (ap && ap !== c && n(p.apply_amount) > 0) return [hc(ap), n(p.apply_amount)]; if (c === 'TRY') return [HOME, tl]; var r = n(p.rate); return [c, p.amount_cur != null ? n(p.amount_cur) : r > 0 ? tl / r : 0]; }
 
   function apply() {
     var t = T[lang];
@@ -162,6 +165,7 @@ footer a{color:var(--muted)}
         return;
       }
       data = j;
+      if (j.shop && typeof j.shop.cur === 'string' && j.shop.cur.trim()) HOME = j.shop.cur.trim().toUpperCase();
       if (!localStorage.getItem('amimar_cl') && j.lang != null) lang = ['ar', 'tr', 'en'][j.lang] || lang;
       $('gate').classList.add('hidden'); $('acct').classList.remove('hidden'); $('hero').classList.remove('hidden');
       apply();
@@ -185,7 +189,7 @@ footer a{color:var(--muted)}
     var acc = {};
     d.invoices.forEach(function (i) { var b = bInv(i); (acc[b[0]] = acc[b[0]] || { inv: 0, paid: 0 }).inv += b[1]; });
     d.payments.forEach(function (p) { var b = bPay(p); (acc[b[0]] = acc[b[0]] || { inv: 0, paid: 0 }).paid += b[1]; });
-    var keys = Object.keys(acc).sort(function (a, b) { return a === 'TRY' ? -1 : b === 'TRY' ? 1 : a < b ? -1 : 1; });
+    var keys = Object.keys(acc).sort(function (a, b) { return a === HOME ? -1 : b === HOME ? 1 : a < b ? -1 : 1; });
     var html = '';
     keys.forEach(function (c) {
       var rem = r2(acc[c].inv - acc[c].paid);
@@ -221,14 +225,14 @@ footer a{color:var(--muted)}
     var today = new Date().toISOString().slice(0, 10);
     $('instCard').classList.toggle('hidden', !d.installments.length);
     $('inst').innerHTML = d.installments.map(function (x) {
-      var c = code(x.currency), v = c === 'TRY' ? n(x.amount) : n(x.amount_cur);
+      var c = code(x.currency), v = c === 'TRY' ? n(x.amount) : n(x.amount_cur); c = hc(c);
       var st = x.paid ? '<span class="tag ok">' + t.paidInst + ' ' + date(x.paid_date) + '</span>' : x.due_date < today ? '<span class="tag late">' + t.overdue + ' · ' + date(x.due_date) + '</span>' : '<span class="tag">' + t.due + ' ' + date(x.due_date) + '</span>';
       return '<div class="row"><div><div class="t">' + x.seq + ' ' + t.of + ' ' + x.count + '</div>' + st + '</div><div class="num">' + money(v, c) + '</div></div>';
     }).join('');
     // cheques
     $('chqCard').classList.toggle('hidden', !d.cheques.length);
     $('chq').innerHTML = d.cheques.map(function (x) {
-      var c = code(x.currency), v = c === 'TRY' ? n(x.amount) : n(x.amount_cur);
+      var c = code(x.currency), v = c === 'TRY' ? n(x.amount) : n(x.amount_cur); c = hc(c);
       return '<div class="row"><div><div class="t">' + esc(x.number || '') + (x.bank ? ' · ' + esc(x.bank) : '') + '</div><span class="muted">' + t.due + ' ' + date(x.due_date) + ' · ' + (t.chqS[x.status] || '') + '</span></div><div class="num">' + money(v, c) + '</div></div>';
     }).join('');
     // invoices (newest first), each opens to its lines
