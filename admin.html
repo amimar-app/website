@@ -1558,7 +1558,7 @@ small.cu{color:var(--green)!important;font-weight:700}
     [/update|setup|installer|signature/i, 'watch', 'مشكلة في التحديث', 'لم يكتمل تنزيل التحديث أو تثبيته عند المشترك، وبقيت نسخته السابقة تعمل وبياناته سليمة.', 'يمكنه إعادة المحاولة من الإعدادات، أو تنزيل البرنامج من الموقع وتثبيته فوق النسخة الحالية.'],
   ];
   const ERR_WHERE = { 'crash': 'توقف البرنامج', 'background task': 'مهمة في الخلفية', 'start: database': 'عند فتح قاعدة البيانات', 'integrity check': 'فحص السلامة عند التشغيل', 'avalonia': 'نسخة الماك' };
-  const ERR_WORDS = { 'google-return': 'الرجوع من غوغل', 'google-no-answer': 'انتظار رد غوغل', 'apple-return': 'الرجوع من أبل' };
+  const ERR_WORDS = { 'google-return': 'الرجوع من غوغل', 'google-no-answer': 'انتظار رد غوغل', 'google-refused': 'رفض الدخول بغوغل', 'apple-return': 'الرجوع من أبل' };
   const whereTxt = w => ERR_WHERE[w] || String(w).replace(/[a-z]+(?:-[a-z]+)+/gi, t => ERR_WORDS[t] || t);
   function explainErr(e) {
     const text = (e.message || '') + ' ' + (e.screen || '');
