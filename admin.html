@@ -425,7 +425,8 @@ small.cu{color:var(--green)!important;font-weight:700}
 .stab .ends.soon small{color:var(--red)}
 .stab .seen b{display:block;font-weight:800;direction:ltr;text-align:right;white-space:nowrap}
 .stab .n{text-align:center;font-weight:800}.stab .n.bad{color:var(--red)}.stab .n.none{color:var(--muted);font-weight:600}
-.stab .racts{display:flex;flex-direction:row;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
+.stab .racts{display:flex;flex-direction:row;gap:6px;justify-content:flex-end;flex-wrap:wrap;max-width:240px;margin-inline-start:auto}
+.stab .racts .rphone{flex-basis:100%}
 .stab td>b{display:block;white-space:nowrap}.stab td>small{display:block;font-size:12px;color:var(--muted)}
 #errOpen,#actOpen,#logOpen{display:none!important}
 .tab .sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1159,7 +1160,7 @@ small.cu{color:var(--green)!important;font-weight:700}
       const e = empOf(r.email), us = staffOf(r.email), un = us ? (us.users || []).length : 0, seats = us ? us.seats || 0 : 0;
       const ac = el('td', ''), ad = el('div', 'racts');
       ad.append(btn('b-green sm', 'تفعيل / تمديد', () => selectAccount(r)), btn('b-line sm', 'التفاصيل', () => openDrawer(r, 'space')));
-      if (contactOk) ad.append(btn('b-line sm', contactOf(r.email) && contactOf(r.email).phone ? '☎ تعديل الرقم' : '☎ حفظ رقمه', () => { contactOpen = contactOpen === low(r.email) ? '' : low(r.email); drawSubs(); }));
+      if (contactOk) ad.append(btn('b-line sm rphone', contactOf(r.email) && contactOf(r.email).phone ? '☎ تعديل الرقم' : '☎ حفظ رقمه', () => { contactOpen = contactOpen === low(r.email) ? '' : low(r.email); drawSubs(); }));
       ac.append(ad);
       tr.append(nm, ct, el('td', '', PLAN[r.plan_kind] || '—'), st, en, se,
         el('td', 'n' + (e == null ? ' none' : ''), e == null ? '—' : String(e)),
