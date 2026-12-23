@@ -414,6 +414,14 @@ small.cu{color:var(--green)!important;font-weight:700}
 .stab tr.sel td{background:var(--sel)}
 .stab .nm b{display:block;font-weight:800;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stab .nm small,.stab .sub{display:block;font-size:12px;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;font-size:12.5px}
+.ctl-a{color:var(--ink);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--bg)}
+.ctl-a.wa{color:var(--green);background:var(--soft)}
+.ctl-n{color:var(--muted);font-size:12px}
+.ctl-ed td{background:var(--soft)}
+.ctl-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ctl-form input{width:auto;min-width:180px}
+.ctl-form input[type=text]{flex:1;min-width:220px}
 .stab .ends.soon small{color:var(--red)}
 .stab .seen b{display:block;font-weight:800;direction:ltr;text-align:right;white-space:nowrap}
 .stab .n{text-align:center;font-weight:800}.stab .n.bad{color:var(--red)}.stab .n.none{color:var(--muted);font-weight:600}
@@ -509,7 +517,7 @@ small.cu{color:var(--green)!important;font-weight:700}
       <section class="card subs">
         <div class="stool">
           <h2>قائمة المشتركين <span class="tot" id="cTot"></span></h2>
-          <input id="q" type="search" placeholder="ابحث بالاسم أو البريد أو البلد" aria-label="بحث في المشتركين">
+          <input id="q" type="search" placeholder="ابحث بالاسم أو البريد أو البلد أو الهاتف" aria-label="بحث في المشتركين">
           <div class="flt" id="cnts"></div>
           <button class="btn b-green" id="fNewTop" type="button">＋ تفعيل لبريد جديد</button>
         </div>
@@ -709,6 +717,8 @@ small.cu{color:var(--green)!important;font-weight:700}
   const low = (s) => String(s || '').toLowerCase();
   let session = null, rows = [], pays = [], payErr = '';
   let usage = [], useErr = '', storeRows = [], staffRows = [], staffErr = '';
+  // the phone number (and note) the admin saves beside each subscriber, to contact him (v60)
+  let contacts = [], contactOk = false, contactOpen = '';
   try { session = JSON.parse(sessionStorage.getItem('amimar_admin') || 'null'); } catch { session = null; }
 
   const show = (e, text, ok) => { e.textContent = text; e.className = 'msg ' + (ok ? 'ok' : 'err'); };
@@ -877,6 +887,7 @@ small.cu{color:var(--green)!important;font-weight:700}
       try { logs = await rpc('amimar_admin_log_list', { p_limit: 300 }) || []; logOk = true; } catch (e) { logs = []; logOk = false; }
       try { iconMode = (await rpc('amimar_season_icon')) || 'auto'; iconOk = true; } catch (e) { iconMode = 'auto'; iconOk = false; }
       try { acts = await rpc('amimar_admin_activity') || []; actOk = true; } catch (e) { acts = []; actOk = false; }
+      try { contacts = await rpc('amimar_admin_contacts') || []; contactOk = true; } catch (e) { contacts = []; contactOk = false; }
       try { staffRows = await rpc('amimar_admin_staff') || []; staffErr = ''; }
       catch (e) { staffRows = []; staffErr = /SQL/.test(e.message) ? 'شغّل ملف SQL v25 في Supabase لتفعيل حسابات الموظفين' : e.message; }
       pays = [...pays].sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)));
@@ -1053,7 +1064,43 @@ small.cu{color:var(--green)!important;font-weight:700}
   let openG = '';         // the group open on the right ('' = all closed)
   let sel = '';           // the account in the form ('' = none yet, or a new one typed by email)
   const empOf = (email) => { const c = counts.find((x) => low(x.email) === low(email)); return c ? Number(c.employees) : null; };
-  const matches = (r) => { const q = $('q').value.trim().toLowerCase(); return !q || [r.email, r.business, r.country].some((v) => low(v).includes(q)); };
+  const contactOf = (email) => contacts.find((c) => low(c.email) === low(email)) || null;
+  const matches = (r) => { const q = $('q').value.trim().toLowerCase(); const c = contactOf(r.email); return !q || [r.email, r.business, r.country, c && c.phone, c && c.own_phone, c && c.note].some((v) => low(v).includes(q)); };
+  // a number as WhatsApp and the phone want it: digits only (a leading 00 dropped); a Turkish 05… gets 90
+  const waNum = (p) => { let d = String(p || '').replace(/[^\d]/g, '').replace(/^00/, ''); if (/^05\d{9}$/.test(d)) d = '9' + d; return d; };
+  function contactLine(r) {
+    const c = contactOf(r.email), ph = c && (c.phone || c.own_phone);
+    if (!ph && !(c && c.note)) return null;
+    const box = el('div', 'ctl');
+    if (ph) {
+      const n = waNum(ph);
+      const call = el('a', 'ctl-a', '📞 ' + ph); call.href = 'tel:+' + n; call.dir = 'ltr';
+      const wa = el('a', 'ctl-a wa', 'واتساب'); wa.href = 'https://wa.me/' + n; wa.target = '_blank'; wa.rel = 'noopener';
+      box.append(call, wa);
+      if (c && !c.phone && c.own_phone) box.append(el('span', 'ctl-n', '(رقمه في حسابه)'));
+    }
+    if (c && c.note) box.append(el('span', 'ctl-n', c.note));
+    return box;
+  }
+  function contactEditor(r, cols) {
+    const c = contactOf(r.email) || {};
+    const tr = el('tr', 'ctl-ed'), td = el('td'); td.colSpan = cols;
+    const f = el('div', 'ctl-form');
+    const ph = el('input'); ph.type = 'tel'; ph.dir = 'ltr'; ph.placeholder = '+90 5xx xxx xx xx'; ph.value = c.phone || c.own_phone || ''; ph.maxLength = 40; ph.setAttribute('aria-label', 'رقم الهاتف');
+    const nt = el('input'); nt.type = 'text'; nt.placeholder = 'ملاحظة قصيرة (اختياري)'; nt.value = c.note || ''; nt.maxLength = 500; nt.setAttribute('aria-label', 'ملاحظة');
+    const save = btn('b-green sm', 'حفظ', async () => {
+      const p = ph.value.trim();
+      if (p && waNum(p).length < 7) { toast('اكتب رقم هاتف صحيحاً مع رمز البلد', false); return; }
+      save.disabled = true;
+      try { await rpc('amimar_admin_set_contact', { p_email: r.email, p_phone: p, p_note: nt.value.trim() }); contactOpen = ''; await load(); toast(p ? `حُفظ رقم ${nameOf(r, r.email)} ✓` : 'حُذف الرقم ✓', true); }
+      catch (e) { toast(e.message, false); save.disabled = false; }
+    });
+    f.append(el('b', '', 'رقم التواصل'), ph, nt, save, btn('b-line sm', 'إلغاء', () => { contactOpen = ''; drawSubs(); }));
+    td.append(f, el('p', 'hint', 'يراه الأدمن فقط، ولا يظهر للمشترك. اكتب الرقم مع رمز البلد. ولحذفه امسح الخانتين واضغط «حفظ».'));
+    tr.append(td);
+    setTimeout(() => ph.focus(), 0);
+    return tr;
+  }
 
   function renderAll() { drawCloud(); drawProfit(); drawIcon(); drawAct(); drawErrs(); drawLog(); drawGroups(); drawForm(); if (dr) drawDrawer(); if (errOpenNow) drawErrList(); if (logOpenNow) drawLogList(); if (actOpenNow) drawActList(); }
 
@@ -1104,6 +1151,7 @@ small.cu{color:var(--green)!important;font-weight:700}
       const nm = el('td', 'nm'); nm.append(el('b', r.business ? '' : 'mail', r.business || r.email || '—'));
       if (r.business) nm.append(el('small', 'mail', r.email || ''));
       const bt = BT[r.business_type]; if (bt) nm.append(el('small', '', bt));
+      const cl = contactOk ? contactLine(r) : null; if (cl) nm.append(cl);
       const ct = el('td', ''); ct.append(el('span', '', r.country || '—')); if (r.city) ct.append(el('span', 'sub', r.city));
       const st = el('td', ''); st.append(el('span', 'tag t-' + r.state, STATE[r.state] || r.state));
       const en = el('td', 'ends' + (soon(r) ? ' soon' : '')); en.append(el('b', '', r.ends ? iso(r.ends) : '—')); if (r.ends) en.append(el('small', '', left(r)));
@@ -1111,11 +1159,13 @@ small.cu{color:var(--green)!important;font-weight:700}
       const e = empOf(r.email), us = staffOf(r.email), un = us ? (us.users || []).length : 0, seats = us ? us.seats || 0 : 0;
       const ac = el('td', ''), ad = el('div', 'racts');
       ad.append(btn('b-green sm', 'تفعيل / تمديد', () => selectAccount(r)), btn('b-line sm', 'التفاصيل', () => openDrawer(r, 'space')));
+      if (contactOk) ad.append(btn('b-line sm', contactOf(r.email) && contactOf(r.email).phone ? '☎ تعديل الرقم' : '☎ حفظ رقمه', () => { contactOpen = contactOpen === low(r.email) ? '' : low(r.email); drawSubs(); }));
       ac.append(ad);
       tr.append(nm, ct, el('td', '', PLAN[r.plan_kind] || '—'), st, en, se,
         el('td', 'n' + (e == null ? ' none' : ''), e == null ? '—' : String(e)),
         el('td', 'n' + (un > seats ? ' bad' : un || seats ? '' : ' none'), un || seats ? `${un} / ${seats}` : '0'), ac);
       tb.append(tr);
+      if (contactOk && contactOpen === low(r.email)) tb.append(contactEditor(r, 9));
     }
     t.append(tb); box.append(t);
   }
