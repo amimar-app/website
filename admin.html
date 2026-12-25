@@ -537,8 +537,10 @@ small.cu{color:var(--green)!important;font-weight:700}
         <input id="nName" type="text" autocomplete="off">
         <div class="dacts"><button class="btn b-green" id="nGo">إنشاء الحساب</button><button class="btn b-line hide" id="nCopy">نسخ رسالة واتساب</button></div>
         <div class="msg" id="nMsg"></div>
-        <div id="nConf" class="hide">
-          <p class="hint tiny">يصل الزبون رمز تأكيد على بريده. اطلبه منه على واتساب واكتبه هنا، فتتأكد أن البريد بريده ويُفعَّل الحساب.</p>
+        <!-- always there: an account made earlier (or after this page was closed) is confirmed here too -->
+        <div id="nConf">
+          <div class="sh" style="margin-top:22px"><h2>تأكيد حساب بالرمز</h2></div>
+          <p class="hint tiny">يصل الزبون رمز تأكيد على بريده. اطلبه منه على واتساب واكتبه هنا مع بريده، فتتأكد أن البريد بريده ويُفعَّل الحساب. يصلح لحساب أنشأته الآن أو سابقاً، ومن هنا أو من التطبيق.</p>
           <label for="nCEmail">بريد الحساب</label>
           <input id="nCEmail" type="email" dir="ltr" autocomplete="off">
           <label for="nCode">رمز التأكيد من الزبون</label>
@@ -1410,7 +1412,7 @@ small.cu{color:var(--green)!important;font-weight:700}
       const waiting = !j.access_token && !(j.session && j.session.access_token);
       lastNew = { email, pass };
       show(m, waiting ? `أُنشئ ${email} — بانتظار رمز التأكيد من الزبون` : `أُنشئ ${email} ✓ بدأ الفترة المجانية`, true);
-      if (waiting) { $('nCEmail').value = email; $('nCode').value = ''; $('nCMsg').textContent = ''; $('nConf').classList.remove('hide'); $('nCode').focus(); }
+      if (waiting) { $('nCEmail').value = email; $('nCode').value = ''; $('nCMsg').textContent = ''; $('nCode').focus(); }
       else $('nCopy').classList.remove('hide');
       $('nEmail').value = ''; $('nName').value = ''; $('nPass').value = genPass();
       await load().catch(() => {});
