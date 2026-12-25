@@ -64,6 +64,10 @@ footer a{color:var(--muted)}
 .grid{display:grid;grid-template-columns:1fr;gap:8px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .item .nm{font-weight:700}.item .u{color:var(--muted);font-size:13px}
+.item .who{display:flex;align-items:center;gap:11px;min-width:0}
+.item .ph{width:60px;height:60px;border-radius:10px;object-fit:cover;background:var(--bg);border:1px solid var(--line);flex:none;cursor:zoom-in}
+#big{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9;cursor:zoom-out}
+#big img{max-width:100%;max-height:100%;border-radius:14px;background:#fff}
 .qty{display:flex;align-items:center;gap:6px;direction:ltr}
 .qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:800 18px Tajawal,sans-serif;cursor:pointer}
 .qty span{min-width:22px;text-align:center;font-weight:800}
@@ -115,6 +119,16 @@ footer a{color:var(--muted)}
   document.querySelectorAll('#langs button').forEach(function (b) {
     b.onclick = function () { lang = b.getAttribute('data-l'); try { localStorage.setItem('amimar_cl', lang); } catch (e) {} apply(); };
   });
+  // an item's picture (amimar_mobile_v72.sql): its path in the «items» bucket, which opens by link. Only a path of the
+  // expected shape is used (owner folder / file name), nothing else the server might send.
+  var gone = {};
+  function photoUrl(p) { return typeof p === 'string' && !gone[p] && /^[0-9a-f-]{36}\/[A-Za-z0-9_.-]{1,80}$/.test(p) ? SB + '/storage/v1/object/public/items/' + p : ''; }
+  function showBig(src) {
+    var d = document.createElement('div'); d.id = 'big';
+    var im = document.createElement('img'); im.alt = ''; im.src = src; d.appendChild(im);
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d);
+  }
   function count() { return Object.keys(pick).reduce(function (s, k) { return s + pick[k]; }, 0); }
   function render() {
     var t = T[lang], q = $('q').value.trim().toLocaleLowerCase('tr');
@@ -122,9 +136,15 @@ footer a{color:var(--muted)}
     var list = data.items.filter(function (i) { return !q || String(i.name).toLocaleLowerCase('tr').indexOf(q) >= 0; }).slice(0, 400);
     $('items').innerHTML = list.length ? list.map(function (i, k) {
       var n = pick[i.name] || 0;
-      return '<div class="item"><div><div class="nm">' + esc(i.name) + '</div>' + (i.unit ? '<div class="u">' + esc(i.unit) + '</div>' : '') + '</div>'
+      var ph = photoUrl(i.photo);
+      return '<div class="item"><div class="who">' + (ph ? '<img class="ph" loading="lazy" decoding="async" alt="" src="' + esc(ph) + '">' : '')
+        + '<div><div class="nm">' + esc(i.name) + '</div>' + (i.unit ? '<div class="u">' + esc(i.unit) + '</div>' : '') + '</div></div>'
         + (i.available ? '<div class="qty"><button data-k="' + esc(i.name) + '" data-d="-1">−</button><span>' + n + '</span><button data-k="' + esc(i.name) + '" data-d="1">+</button></div>' : '<span class="na">' + t.na + '</span>') + '</div>';
     }).join('') : '<p class="muted">' + t.none + '</p>';
+    $('items').querySelectorAll('img.ph').forEach(function (im) {
+      im.onerror = function () { gone[im.getAttribute('src').split('/items/')[1]] = 1; im.remove(); }; // a picture that is gone: the row stays, without it
+      im.onclick = function () { showBig(im.src); };
+    });
     $('items').querySelectorAll('button').forEach(function (b) {
       b.onclick = function () { var k = b.getAttribute('data-k'); pick[k] = Math.max(0, (pick[k] || 0) + Number(b.getAttribute('data-d'))); if (!pick[k]) delete pick[k]; render(); };
     });
