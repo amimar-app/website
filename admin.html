@@ -32,6 +32,7 @@ label{display:block;font-weight:800;font-size:12.5px;color:var(--muted);margin:1
 .b-line{background:var(--card);border-color:var(--line);color:var(--ink)}
 .b-red{background:var(--card);border-color:var(--red);color:var(--red)}
 .b-red.sure{background:var(--red);color:#fff}
+.b-green.sure{background:var(--red);color:#fff}
 .btn.sm{min-height:32px;padding:0 10px;font-size:12.5px;border-radius:8px}
 .msg{margin-top:10px;padding:9px 12px;border-radius:10px;font-weight:700;display:none;font-size:14px}
 .msg.ok{display:block;background:var(--soft);color:var(--green)}
@@ -547,6 +548,17 @@ small.cu{color:var(--green)!important;font-weight:700}
           <input id="nCode" type="text" dir="ltr" inputmode="numeric" maxlength="10" autocomplete="off">
           <div class="dacts"><button class="btn b-green" id="nVerify">تأكيد الحساب</button><button class="btn b-line" id="nResend">إعادة إرسال الرمز</button></div>
           <div class="msg" id="nCMsg"></div>
+        </div>
+        <!-- a customer who lost the password (amimar_mobile_v71.sql: amimar_admin_set_password) -->
+        <div id="nPw">
+          <div class="sh" style="margin-top:22px"><h2>كلمة مرور جديدة لحساب</h2></div>
+          <p class="hint tiny">لزبون نسي كلمة مروره، أو لحساب أنشأته ونسيت كلمته. اكتب بريده وكلمة مؤقتة، ثم أرسلها له على واتساب. لا تُغيَّر من هنا كلمة مرور حساب إدارة، وكل استعمال يُكتب في السجل.</p>
+          <label for="pEmail">بريد الحساب</label>
+          <input id="pEmail" type="email" dir="ltr" autocomplete="off">
+          <label for="pPass">كلمة المرور الجديدة</label>
+          <div class="nrow"><input id="pPass" type="text" dir="ltr" autocomplete="off" spellcheck="false"><button class="btn b-line sm" id="pGen" type="button">توليد</button></div>
+          <div class="dacts"><button class="btn b-green" id="pGo">حفظ كلمة المرور</button><button class="btn b-line hide" id="pCopy">نسخ رسالة واتساب</button></div>
+          <div class="msg" id="pMsg"></div>
         </div>
       </section>
     </div></div>
@@ -1455,6 +1467,44 @@ small.cu{color:var(--green)!important;font-weight:700}
     finally { b.disabled = false; }
   });
 
+  // a new temporary password for an existing account: two presses (the second confirms), the server checks the admin lock,
+  // refuses an admin account and writes the use to the log (e-mail only)
+  let pwArmed = null, lastPw = null;
+  const pwReset = () => { clearTimeout(pwArmed); pwArmed = null; $('pGo').classList.remove('sure'); $('pGo').textContent = 'حفظ كلمة المرور'; };
+  $('pGen').addEventListener('click', () => { $('pPass').value = genPass(); });
+  $('pGo').addEventListener('click', async () => {
+    const email = $('pEmail').value.trim().toLowerCase(), pass = $('pPass').value.trim(), m = $('pMsg');
+    $('pCopy').classList.add('hide'); lastPw = null;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { pwReset(); show(m, 'اكتب بريداً صحيحاً', false); return; }
+    if (pass.length < 8) { pwReset(); show(m, 'كلمة المرور 8 أحرف على الأقل — اضغط «توليد»', false); return; }
+    if (new TextEncoder().encode(pass).length > 72) { pwReset(); show(m, 'كلمة المرور طويلة جداً', false); return; }
+    if (rows.length && !rowOf(email)) { pwReset(); show(m, 'لا يوجد حساب بهذا البريد', false); return; }
+    if (!pwArmed) {
+      $('pGo').classList.add('sure'); $('pGo').textContent = 'اضغط مرة أخرى للتأكيد';
+      show(m, `ستتغيّر كلمة مرور ${email}`, true); pwArmed = setTimeout(pwReset, 6000); return;
+    }
+    pwReset(); const b = $('pGo'); b.disabled = true;
+    try {
+      await rpc('amimar_admin_set_password', { p_email: email, p_pass: pass });
+      lastPw = { email, pass };
+      show(m, `تغيّرت كلمة مرور ${email} ✓ أرسلها له الآن`, true);
+      $('pCopy').classList.remove('hide'); $('pPass').value = '';
+    } catch (e) {
+      const t = String(e.message || '');
+      show(m, /no such account/i.test(t) ? 'لا يوجد حساب بهذا البريد'
+        : /admin account/i.test(t) ? 'هذا حساب إدارة، لا تُغيَّر كلمة مروره من هنا'
+        : /bad password/i.test(t) ? 'كلمة المرور غير مقبولة — اضغط «توليد»'
+        : /not allowed/i.test(t) ? 'غير مسموح — أعد الدخول إلى الصفحة'
+        : /amimar_admin_set_password|schema cache|404/i.test(t) ? 'الخادم لم يُحدَّث بعد لهذه الخانة' : (t || 'تعذّر تغيير كلمة المرور'), false);
+    } finally { b.disabled = false; }
+  });
+  $('pCopy').addEventListener('click', async () => {
+    if (!lastPw) return;
+    const text = `أهلاً بك في Amimar 👋\nوضعنا لحسابك كلمة مرور جديدة مؤقتة.\n\nالبريد: ${lastPw.email}\nكلمة المرور المؤقتة: ${lastPw.pass}\n\n1) افتح التطبيق وسجّل الدخول بالبريد وكلمة المرور.\n2) غيّر كلمة المرور: من شاشة الدخول اضغط «نسيت كلمة المرور؟» واكتب بريدك، يصلك رمز تضع به كلمة مرور جديدة.\n\nلأي سؤال راسلنا هنا.`;
+    try { await navigator.clipboard.writeText(text); toast('نُسخت الرسالة ✓ الصقها في واتساب', true); }
+    catch { window.prompt('انسخ الرسالة:', text); }
+  });
+
   $('nCopy').addEventListener('click', async () => {
     if (!lastNew) return;
     const text = `أهلاً بك في Amimar 👋\nأنشأنا لك حساباً، وتبدأ الآن الفترة المجانية.\n\nالبريد: ${lastNew.email}\nكلمة المرور المؤقتة: ${lastNew.pass}\n\n1) نزّل التطبيق: https://amimar.app\n2) سجّل الدخول بالبريد وكلمة المرور.\n3) غيّر كلمة المرور: من شاشة الدخول اضغط «نسيت كلمة المرور؟» واكتب بريدك، يصلك رمز تضع به كلمة مرور جديدة.\n\nلأي سؤال راسلنا هنا.`;
@@ -1610,7 +1660,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   // ---- management log (amimar_mobile_v42.sql) ----
   const ACT = { activate: 'تفعيل اشتراك', activate_days: 'تفعيل بالأيام', add_payment: 'إضافة دفعة', cancel: 'إلغاء اشتراك',
     clear_errors: 'مسح قائمة الأعطال', delete_payment: 'حذف دفعة', free_devices: 'تحرير الأجهزة', mark_warned: 'تعليم بأنه نُبِّه',
-    set_country: 'تغيير البلد', set_profit_since: 'بدء الأرباح من جديد', set_season_icon: 'أيقونة التطبيق', set_seats: 'تغيير عدد المستخدمين', set_storage: 'تغيير المساحة',
+    set_country: 'تغيير البلد', set_profit_since: 'بدء الأرباح من جديد', set_season_icon: 'أيقونة التطبيق', set_seats: 'تغيير عدد المستخدمين', set_password: 'كلمة مرور جديدة لحساب', set_storage: 'تغيير المساحة',
     wipe_data: 'مسح بيانات حساب', code_wrong: 'رمز دخول خاطئ', code_locked: 'قفل بعد محاولات خاطئة', code_ok: 'رمز دخول صحيح', login: 'دخول إلى الصفحة' };
   const LKEY = { email: 'الحساب', plan_kind: 'الخطة', months: 'الأشهر', days: 'الأيام', max_employees: 'الموظفون', amount: 'المبلغ',
     currency: 'العملة', note: 'ملاحظة', id: 'الرقم', code: 'البلد', date: 'التاريخ', seats: 'المستخدمون', kind: 'النوع', mb: 'ميغابايت' };
