@@ -975,7 +975,7 @@ small.cu{color:var(--green)!important;font-weight:700}
     return j;
   }
   async function removeFiles(uid) {
-    for (const bucket of ['models', 'backups']) {
+    for (const bucket of ['models', 'backups', 'items']) {
       for (let round = 0; round < 50; round++) {
         const list = await storageFetch(`object/list/${bucket}`, { method: 'POST', body: JSON.stringify({ prefix: uid, limit: 100, offset: 0 }) });
         const names = (list || []).filter((f) => f && f.name && f.id).map((f) => `${uid}/${f.name}`);
