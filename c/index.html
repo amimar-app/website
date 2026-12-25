@@ -316,7 +316,8 @@ footer a{color:var(--muted)}
     var d = isNaN(at) ? '' : p2(at.getDate()) + '.' + p2(at.getMonth() + 1) + '.' + at.getFullYear() + ' ' + p2(at.getHours()) + ':' + p2(at.getMinutes());
     var b = lastAns.balance && typeof lastAns.balance === 'object' ? Object.keys(lastAns.balance).filter(function (c) { return Math.abs(Number(lastAns.balance[c]) || 0) > 0.009; })
       .map(function (c) { return money(Number(lastAns.balance[c]) || 0, c); }).join(' · ') : '';
-    var txt = (lastAns.agreed ? t.cfLastYes : t.cfLastNo).replace('{b}', b ? '(' + b + ')' : '').replace('{d}', d).replace('{n}', esc(lastAns.note || ''));
+    var ltr = function (x) { return '<bdi dir="ltr" style="white-space:nowrap">' + x + '</bdi>'; };   // numbers keep their order inside Arabic
+    var txt = (lastAns.agreed ? t.cfLastYes : t.cfLastNo).replace('{b}', b ? ltr('(' + b + ')') : '').replace('{d}', ltr(d)).replace('{n}', esc(lastAns.note || ''));
     el.innerHTML = '<span class="' + (lastAns.agreed ? 'ok' : 'late') + '">' + (lastAns.agreed ? '✓ ' : '⚠ ') + '</span>' + txt.replace(/\s{2,}/g, ' ');
     el.classList.remove('hidden');
   }
