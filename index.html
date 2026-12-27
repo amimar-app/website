@@ -102,8 +102,12 @@ p{margin:0}
 #zoom img.tall{width:auto;height:auto;max-width:100vw;max-height:100dvh}
 #zoom img.wide{height:min(78dvh,56.25vw);width:auto;max-width:none}
 @media(max-width:900px){#zoom img.wide{height:78dvh}}
-#zoom button{position:fixed;top:12px;inset-inline-end:12px;z-index:2;min-width:48px;min-height:48px;border-radius:14px;border:0;background:#fff;color:#17211C;font:900 22px/1 system-ui,sans-serif;cursor:pointer}
-#zoom .pan{position:fixed;bottom:14px;left:50%;translate:-50% 0;z-index:2;background:#fff;color:#17211C;font-weight:800;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap;pointer-events:none}
+#zoom button{min-width:48px;min-height:48px;border-radius:14px;border:0;background:#fff;color:#17211C;font:900 22px/1 system-ui,sans-serif;cursor:pointer}
+#zoom .zclose{position:fixed;top:12px;inset-inline-end:12px;z-index:2}
+#zoom .znav{position:fixed;bottom:12px;left:50%;translate:-50% 0;z-index:2;display:flex;align-items:center;gap:12px;direction:ltr}
+#zoom .znav[hidden]{display:none}#zoom .znav button:disabled{opacity:.35;cursor:default}
+#zoom .zcount{min-width:54px;text-align:center;font-weight:800;font-size:15px;color:#fff;direction:ltr}
+#zoom .pan{position:fixed;bottom:74px;left:50%;translate:-50% 0;z-index:2;background:#fff;color:#17211C;font-weight:800;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap;pointer-events:none}
 #zoom .pan[hidden]{display:none}
 
 .shots-nav button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:900 20px Tajawal,sans-serif;cursor:pointer}
@@ -492,33 +496,6 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   </div>
 </section>
 
-<section class="band" id="new" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">آخر التحديثات</span>
-      <h2>أضيف هذا الشهر</h2>
-      <p class="lead">مستودعات وشيكات وأقساط ومستخدمون بصلاحيات، تعمل كلها على الحاسوب والهاتف معاً، بالبيانات نفسها.</p>
-    </div>
-    <div class="news">
-      <article class="nw w4"><span class="tag">جديد</span><h3>المستودعات</h3><p>اعرف كمية كل صنف في كل مستودع، وانقل البضاعة بينها، واجرد مستودعاً واحداً.</p>
-        <div class="mini whs" aria-hidden="true"><div class="box"><b>المستودع الرئيسي</b><strong>240</strong> قطعة</div><span class="ar">←</span><div class="box"><b>فرع السوق</b><strong>60</strong> قطعة</div><div class="box"><b>نقل TR-0012</b><span class="pl">20 قطعة · تمّ</span></div></div></article>
-      <article class="nw w2 ink"><span class="tag">جديد</span><h3>مقارنة الفترات</h3><p>هذا الشهر مقابل الماضي، جنباً إلى جنب.</p>
-        <div class="mini" aria-hidden="true"><div class="cmp"><div><span style="height:60px;background:#3A4A42"></span>الشهر الماضي</div><div><span style="height:96px;background:#3DBA82"></span>هذا الشهر</div></div><span class="up">▲ 34% مبيعات</span></div></article>
-      <article class="nw w2 grn"><span class="tag">جديد</span><h3>المستخدمون والصلاحيات</h3><p>لكل موظف دخوله، وأنت تحدّد ما يراه.</p>
-        <div class="mini" aria-hidden="true"><div class="perm"><i>القسم</i><i>يرى</i><i>يعدّل</i>
-          <span>المبيعات</span><span class="ck">✓</span><span class="ck">✓</span><span>المخزون</span><span class="ck">✓</span><span class="ck off">✓</span><span>الأرباح</span><span class="ck off">✓</span><span class="ck off">✓</span></div></div></article>
-      <article class="nw w2"><span class="tag">جديد</span><h3>الشيكات والأقساط</h3><p>مواعيد الاستحقاق، وتذكير العميل عبر واتساب.</p>
-        <div class="mini" aria-hidden="true"><div class="box"><div class="r"><span>شيك · أحمد</span><span class="pl">بعد 3 أيام</span></div><div class="r"><span>قسط 2 من 6</span><span class="pl bad">متأخر</span></div><div class="r"><span>شيك · مورّد</span><span class="pl">مدفوع</span></div></div></div></article>
-      <article class="nw w2"><span class="tag">جديد</span><h3>بوابة الموظف</h3><p>يرى الموظف من هاتفه راتبه ودوامه، ولا شيء غيره.</p>
-        <div class="mini" aria-hidden="true"><div class="ph"><div><b>راتبك حتى اليوم</b><div class="big">8,450</div><div class="box" style="border:0;padding:0;background:none"><div class="r"><span>أيام الدوام</span><b>22</b></div><div class="r"><span>السُّلف</span><b>1,000</b></div></div></div></div></div></article>
-      <article class="nw w3"><span class="tag">جديد</span><h3>حسابك محمي</h3><p>البريد الرئيسي يعمل على حاسوب واحد وهاتف واحد في الوقت نفسه، فلا يدخل أحد إلى حسابك من جهاز آخر.</p>
-        <div class="mini devs" aria-hidden="true"><div>حاسوبك<span class="pl">مفتوح</span></div><div>هاتفك<span class="pl">مفتوح</span></div><div class="no">جهاز آخر<span>مرفوض</span></div></div></article>
-      <article class="nw w3"><span class="tag">جديد</span><h3>اسم البائع على الفاتورة</h3><p>كل فاتورة تُظهر من باعها، فتعرف أداء كل موظف.</p>
-        <div class="mini" aria-hidden="true"><div class="box"><div class="r"><span>فاتورة 1269</span><span>البائع: <b>سامر</b></span></div><div class="r"><span>فاتورة 1270</span><span>البائع: <b>ليلى</b></span></div></div></div></article>
-    </div>
-  </div>
-</section>
-
 <section class="band" id="features" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
@@ -670,7 +647,7 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   </div>
 </dialog>
 
-<dialog id="zoom" aria-label="صورة مكبّرة"><button type="button" aria-label="إغلاق">×</button><div class="pane"><img alt=""></div><div class="pan" hidden>اسحب الصورة لرؤية بقيتها</div></dialog>
+<dialog id="zoom" aria-label="صورة مكبّرة"><button type="button" class="zclose" aria-label="إغلاق">×</button><div class="pane"><img alt=""></div><div class="pan" hidden>اسحب الصورة لرؤية بقيتها</div><div class="znav"><button type="button" class="znext" aria-label="التالي">‹</button><span class="zcount" aria-live="polite"></span><button type="button" class="zprev" aria-label="السابق">›</button></div></dialog>
 <script>
 {
   const tiles = [['شاي أسود', '120'], ['زيت زيتون', '385'], ['سكر 2 كغ', '85'], ['أرز بسمتي', '185'], ['قهوة', '260'], ['معكرونة', '45'], ['حليب', '38'], ['جبن أبيض', '210'], ['بسكويت', '30']];
@@ -717,17 +694,46 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   gal.innerHTML = shots.map(([f, t]) => `<figure><picture><source srcset="img/${f}.webp" type="image/webp"><img src="img/${f}.jpg" width="720" height="1280" alt="شاشة ${t} في تطبيق Amimar" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
   document.getElementById('gallery-pc').innerHTML = pcShots.map(([f, t]) => `<figure><picture><source srcset="img/${f}.webp" type="image/webp"><img src="img/${f}.jpg" width="1280" height="720" alt="شاشة ${t} في برنامج Amimar للحاسوب" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
   const zoom = document.getElementById('zoom'), zimg = zoom.querySelector('img'), zpane = zoom.querySelector('.pane'), zpan = zoom.querySelector('.pan');
+  const znav = zoom.querySelector('.znav'), zprev = zoom.querySelector('.zprev'), znext = zoom.querySelector('.znext'), zcount = zoom.querySelector('.zcount');
+  const zrtl = document.documentElement.dir === 'rtl';
+  let zlist = [], zi = 0;
+  const zshow = (i) => {
+    if (i < 0 || i >= zlist.length) return;
+    zi = i;
+    const im = zlist[zi];
+    zimg.className = Number(im.getAttribute('width')) > Number(im.getAttribute('height')) ? 'wide' : 'tall';
+    zimg.src = im.currentSrc || im.src; zimg.alt = im.alt;
+    znav.hidden = zlist.length < 2; zcount.textContent = (zi + 1) + ' / ' + zlist.length;
+    zprev.disabled = zi === 0; znext.disabled = zi === zlist.length - 1;
+    requestAnimationFrame(() => { zpane.scrollTop = 0; zpane.scrollLeft = 0; zpan.hidden = zpane.scrollWidth <= zpane.clientWidth + 4; });
+  };
   document.addEventListener('click', (e) => {
     const im = e.target.closest('.shots img, .syncpic img');
     if (!im) return;
-    const wide = im.naturalWidth > im.naturalHeight;
-    zimg.className = wide ? 'wide' : 'tall'; zimg.src = im.currentSrc || im.src; zimg.alt = im.alt;
+    const strip = im.closest('.shots');
+    zlist = strip ? [...strip.querySelectorAll('img')] : [im];
+    zshow(zlist.indexOf(im));
     zoom.showModal();
-    requestAnimationFrame(() => { zpane.scrollTop = 0; zpane.scrollLeft = 0; zpan.hidden = zpane.scrollWidth <= zpane.clientWidth + 4; });
   });
-  zoom.querySelector('button').addEventListener('click', () => zoom.close());
+  zoom.querySelector('.zclose').addEventListener('click', () => zoom.close());
+  zprev.addEventListener('click', () => zshow(zi - 1));
+  znext.addEventListener('click', () => zshow(zi + 1));
   zoom.addEventListener('click', (e) => { if (e.target === zoom || e.target === zpane) zoom.close(); });
+  zoom.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') zshow(zi + (zrtl ? 1 : -1));
+    if (e.key === 'ArrowRight') zshow(zi + (zrtl ? -1 : 1));
+  });
   zpane.addEventListener('scroll', () => { zpan.hidden = true; }, { passive: true });
+  // a sideways swipe turns the page; on a wide picture it first moves the picture, and turns the page once the picture is at its end
+  let zt = null;
+  zpane.addEventListener('touchstart', (e) => { const t = e.touches[0]; zt = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, l: zpane.scrollLeft } : null; }, { passive: true });
+  zpane.addEventListener('touchend', (e) => {
+    if (!zt) return;
+    const t = e.changedTouches[0], dx = t.clientX - zt.x, dy = t.clientY - zt.y, still = Math.abs(zpane.scrollLeft - zt.l) < 2;
+    zt = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || !still) return;
+    zshow(zi + ((dx > 0) === zrtl ? 1 : -1));
+  }, { passive: true });
   document.querySelectorAll('.shots-nav button').forEach((b) => b.addEventListener('click', () => {
     const g = document.getElementById(b.parentElement.dataset.for || 'gallery');
     const step = g.querySelector('figure').offsetWidth + 18;

@@ -88,8 +88,12 @@ p{margin:0}
 #zoom img.tall{width:auto;height:auto;max-width:100vw;max-height:100dvh}
 #zoom img.wide{height:min(78dvh,56.25vw);width:auto;max-width:none}
 @media(max-width:900px){#zoom img.wide{height:78dvh}}
-#zoom button{position:fixed;top:12px;inset-inline-end:12px;z-index:2;min-width:48px;min-height:48px;border-radius:14px;border:0;background:#fff;color:#17211C;font:900 22px/1 system-ui,sans-serif;cursor:pointer}
-#zoom .pan{position:fixed;bottom:14px;left:50%;translate:-50% 0;z-index:2;background:#fff;color:#17211C;font-weight:800;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap;pointer-events:none}
+#zoom button{min-width:48px;min-height:48px;border-radius:14px;border:0;background:#fff;color:#17211C;font:900 22px/1 system-ui,sans-serif;cursor:pointer}
+#zoom .zclose{position:fixed;top:12px;inset-inline-end:12px;z-index:2}
+#zoom .znav{position:fixed;bottom:12px;left:50%;translate:-50% 0;z-index:2;display:flex;align-items:center;gap:12px;direction:ltr}
+#zoom .znav[hidden]{display:none}#zoom .znav button:disabled{opacity:.35;cursor:default}
+#zoom .zcount{min-width:54px;text-align:center;font-weight:800;font-size:15px;color:#fff;direction:ltr}
+#zoom .pan{position:fixed;bottom:74px;left:50%;translate:-50% 0;z-index:2;background:#fff;color:#17211C;font-weight:800;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap;pointer-events:none}
 #zoom .pan[hidden]{display:none}
 
 .shots-nav button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:900 20px Tajawal,sans-serif;cursor:pointer}
@@ -479,33 +483,6 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   </div>
 </section>
 
-<section class="band" id="new" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Son güncellemeler</span>
-      <h2>Bu ay eklenenler</h2>
-      <p class="lead">Depolar, çekler, taksitler ve yetkili kullanıcılar; hepsi bilgisayarda ve telefonda, aynı verilerle.</p>
-    </div>
-    <div class="news">
-      <article class="nw w4"><span class="tag">Yeni</span><h3>Depolar</h3><p>Her ürünün hangi depoda ne kadar olduğunu görün, depolar arasında mal aktarın, tek bir depoyu sayın.</p>
-        <div class="mini whs" aria-hidden="true"><div class="box"><b>Ana depo</b><strong>240</strong> adet</div><span class="ar">←</span><div class="box"><b>Çarşı şubesi</b><strong>60</strong> adet</div><div class="box"><b>Transfer TR-0012</b><span class="pl">20 adet · tamam</span></div></div></article>
-      <article class="nw w2 ink"><span class="tag">Yeni</span><h3>Dönem karşılaştırma</h3><p>Bu ay ile geçen ay, yan yana.</p>
-        <div class="mini" aria-hidden="true"><div class="cmp"><div><span style="height:60px;background:#3A4A42"></span>Geçen ay</div><div><span style="height:96px;background:#3DBA82"></span>Bu ay</div></div><span class="up">▲ %34 satış</span></div></article>
-      <article class="nw w2 grn"><span class="tag">Yeni</span><h3>Kullanıcılar ve yetkiler</h3><p>Her çalışana kendi girişi; neyi göreceğine siz karar verirsiniz.</p>
-        <div class="mini" aria-hidden="true"><div class="perm"><i>Bölüm</i><i>Görür</i><i>Düzenler</i>
-          <span>Satışlar</span><span class="ck">✓</span><span class="ck">✓</span><span>Stok</span><span class="ck">✓</span><span class="ck off">✓</span><span>Kâr</span><span class="ck off">✓</span><span class="ck off">✓</span></div></div></article>
-      <article class="nw w2"><span class="tag">Yeni</span><h3>Çekler ve taksitler</h3><p>Vade tarihleri ve müşteriye WhatsApp hatırlatması.</p>
-        <div class="mini" aria-hidden="true"><div class="box"><div class="r"><span>Çek · Ahmet</span><span class="pl">3 gün sonra</span></div><div class="r"><span>Taksit 2 / 6</span><span class="pl bad">Gecikmiş</span></div><div class="r"><span>Çek · tedarikçi</span><span class="pl">Ödendi</span></div></div></div></article>
-      <article class="nw w2"><span class="tag">Yeni</span><h3>Çalışan portalı</h3><p>Çalışan telefonundan maaşını ve mesaisini görür, başka hiçbir şeyi görmez.</p>
-        <div class="mini" aria-hidden="true"><div class="ph"><div><b>Bugüne kadar maaşınız</b><div class="big">8,450</div><div class="box" style="border:0;padding:0;background:none"><div class="r"><span>Çalışılan gün</span><b>22</b></div><div class="r"><span>Avanslar</span><b>1,000</b></div></div></div></div></div></article>
-      <article class="nw w3"><span class="tag">Yeni</span><h3>Hesabınız korunuyor</h3><p>Ana e-posta aynı anda yalnızca bir bilgisayarda ve bir telefonda açık olur; başka bir cihazdan kimse hesabınıza giremez.</p>
-        <div class="mini devs" aria-hidden="true"><div>Bilgisayarınız<span class="pl">Açık</span></div><div>Telefonunuz<span class="pl">Açık</span></div><div class="no">Başka cihaz<span>Reddedildi</span></div></div></article>
-      <article class="nw w3"><span class="tag">Yeni</span><h3>Faturada satıcı adı</h3><p>Her fatura kimin sattığını gösterir; her çalışanın performansını bilirsiniz.</p>
-        <div class="mini" aria-hidden="true"><div class="box"><div class="r"><span>Fatura 1269</span><span>Satıcı: <b>Mehmet</b></span></div><div class="r"><span>Fatura 1270</span><span>Satıcı: <b>Ayşe</b></span></div></div></div></article>
-    </div>
-  </div>
-</section>
-
 <section class="band" id="features" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
@@ -657,7 +634,7 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   </div>
 </dialog>
 
-<dialog id="zoom" aria-label="Büyütülmüş resim"><button type="button" aria-label="Kapat">×</button><div class="pane"><img alt=""></div><div class="pan" hidden>Resmin kalanını görmek için kaydırın</div></dialog>
+<dialog id="zoom" aria-label="Büyütülmüş resim"><button type="button" class="zclose" aria-label="Kapat">×</button><div class="pane"><img alt=""></div><div class="pan" hidden>Resmin kalanını görmek için kaydırın</div><div class="znav"><button type="button" class="zprev" aria-label="Önceki">‹</button><span class="zcount" aria-live="polite"></span><button type="button" class="znext" aria-label="Sonraki">›</button></div></dialog>
 <script>
 {
   const tiles = [['Siyah çay', '120'], ['Zeytinyağı', '385'], ['Şeker 2 kg', '85'], ['Basmati pirinç', '185'], ['Kahve', '260'], ['Makarna', '45'], ['Süt', '38'], ['Beyaz peynir', '210'], ['Bisküvi', '30']];
@@ -704,17 +681,46 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   gal.innerHTML = shots.map(([f, t]) => `<figure><picture><source srcset="../img/tr/${f}.webp" type="image/webp"><img src="../img/tr/${f}.jpg" width="720" height="1280" alt="Amimar uygulamasında ${t} ekranı" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
   document.getElementById('gallery-pc').innerHTML = pcShots.map(([f, t]) => `<figure><picture><source srcset="../img/tr/${f}.webp" type="image/webp"><img src="../img/tr/${f}.jpg" width="1280" height="720" alt="Amimar bilgisayar programında ${t} ekranı" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
   const zoom = document.getElementById('zoom'), zimg = zoom.querySelector('img'), zpane = zoom.querySelector('.pane'), zpan = zoom.querySelector('.pan');
+  const znav = zoom.querySelector('.znav'), zprev = zoom.querySelector('.zprev'), znext = zoom.querySelector('.znext'), zcount = zoom.querySelector('.zcount');
+  const zrtl = document.documentElement.dir === 'rtl';
+  let zlist = [], zi = 0;
+  const zshow = (i) => {
+    if (i < 0 || i >= zlist.length) return;
+    zi = i;
+    const im = zlist[zi];
+    zimg.className = Number(im.getAttribute('width')) > Number(im.getAttribute('height')) ? 'wide' : 'tall';
+    zimg.src = im.currentSrc || im.src; zimg.alt = im.alt;
+    znav.hidden = zlist.length < 2; zcount.textContent = (zi + 1) + ' / ' + zlist.length;
+    zprev.disabled = zi === 0; znext.disabled = zi === zlist.length - 1;
+    requestAnimationFrame(() => { zpane.scrollTop = 0; zpane.scrollLeft = 0; zpan.hidden = zpane.scrollWidth <= zpane.clientWidth + 4; });
+  };
   document.addEventListener('click', (e) => {
     const im = e.target.closest('.shots img, .syncpic img');
     if (!im) return;
-    const wide = im.naturalWidth > im.naturalHeight;
-    zimg.className = wide ? 'wide' : 'tall'; zimg.src = im.currentSrc || im.src; zimg.alt = im.alt;
+    const strip = im.closest('.shots');
+    zlist = strip ? [...strip.querySelectorAll('img')] : [im];
+    zshow(zlist.indexOf(im));
     zoom.showModal();
-    requestAnimationFrame(() => { zpane.scrollTop = 0; zpane.scrollLeft = 0; zpan.hidden = zpane.scrollWidth <= zpane.clientWidth + 4; });
   });
-  zoom.querySelector('button').addEventListener('click', () => zoom.close());
+  zoom.querySelector('.zclose').addEventListener('click', () => zoom.close());
+  zprev.addEventListener('click', () => zshow(zi - 1));
+  znext.addEventListener('click', () => zshow(zi + 1));
   zoom.addEventListener('click', (e) => { if (e.target === zoom || e.target === zpane) zoom.close(); });
+  zoom.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') zshow(zi + (zrtl ? 1 : -1));
+    if (e.key === 'ArrowRight') zshow(zi + (zrtl ? -1 : 1));
+  });
   zpane.addEventListener('scroll', () => { zpan.hidden = true; }, { passive: true });
+  // a sideways swipe turns the page; on a wide picture it first moves the picture, and turns the page once the picture is at its end
+  let zt = null;
+  zpane.addEventListener('touchstart', (e) => { const t = e.touches[0]; zt = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, l: zpane.scrollLeft } : null; }, { passive: true });
+  zpane.addEventListener('touchend', (e) => {
+    if (!zt) return;
+    const t = e.changedTouches[0], dx = t.clientX - zt.x, dy = t.clientY - zt.y, still = Math.abs(zpane.scrollLeft - zt.l) < 2;
+    zt = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || !still) return;
+    zshow(zi + ((dx > 0) === zrtl ? 1 : -1));
+  }, { passive: true });
   document.querySelectorAll('.shots-nav button').forEach((b) => b.addEventListener('click', () => {
     const g = document.getElementById(b.parentElement.dataset.for || 'gallery');
     const step = g.querySelector('figure').offsetWidth + 18;

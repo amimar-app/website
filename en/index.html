@@ -88,8 +88,12 @@ p{margin:0}
 #zoom img.tall{width:auto;height:auto;max-width:100vw;max-height:100dvh}
 #zoom img.wide{height:min(78dvh,56.25vw);width:auto;max-width:none}
 @media(max-width:900px){#zoom img.wide{height:78dvh}}
-#zoom button{position:fixed;top:12px;inset-inline-end:12px;z-index:2;min-width:48px;min-height:48px;border-radius:14px;border:0;background:#fff;color:#17211C;font:900 22px/1 system-ui,sans-serif;cursor:pointer}
-#zoom .pan{position:fixed;bottom:14px;left:50%;translate:-50% 0;z-index:2;background:#fff;color:#17211C;font-weight:800;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap;pointer-events:none}
+#zoom button{min-width:48px;min-height:48px;border-radius:14px;border:0;background:#fff;color:#17211C;font:900 22px/1 system-ui,sans-serif;cursor:pointer}
+#zoom .zclose{position:fixed;top:12px;inset-inline-end:12px;z-index:2}
+#zoom .znav{position:fixed;bottom:12px;left:50%;translate:-50% 0;z-index:2;display:flex;align-items:center;gap:12px;direction:ltr}
+#zoom .znav[hidden]{display:none}#zoom .znav button:disabled{opacity:.35;cursor:default}
+#zoom .zcount{min-width:54px;text-align:center;font-weight:800;font-size:15px;color:#fff;direction:ltr}
+#zoom .pan{position:fixed;bottom:74px;left:50%;translate:-50% 0;z-index:2;background:#fff;color:#17211C;font-weight:800;font-size:13px;padding:7px 14px;border-radius:99px;white-space:nowrap;pointer-events:none}
 #zoom .pan[hidden]{display:none}
 
 .shots-nav button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:900 20px Tajawal,sans-serif;cursor:pointer}
@@ -479,33 +483,6 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   </div>
 </section>
 
-<section class="band" id="new" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Latest updates</span>
-      <h2>Added this month</h2>
-      <p class="lead">Warehouses, cheques, installments and users with permissions, all on the computer and the phone together, with the same data.</p>
-    </div>
-    <div class="news">
-      <article class="nw w4"><span class="tag">New</span><h3>Warehouses</h3><p>See how much of each item is in each warehouse, move goods between them, and count a single warehouse.</p>
-        <div class="mini whs" aria-hidden="true"><div class="box"><b>Main warehouse</b><strong>240</strong> pcs</div><span class="ar">←</span><div class="box"><b>Market branch</b><strong>60</strong> pcs</div><div class="box"><b>Transfer TR-0012</b><span class="pl">20 pcs · done</span></div></div></article>
-      <article class="nw w2 ink"><span class="tag">New</span><h3>Compare periods</h3><p>This month against last month, side by side.</p>
-        <div class="mini" aria-hidden="true"><div class="cmp"><div><span style="height:60px;background:#3A4A42"></span>Last month</div><div><span style="height:96px;background:#3DBA82"></span>This month</div></div><span class="up">▲ 34% sales</span></div></article>
-      <article class="nw w2 grn"><span class="tag">New</span><h3>Users and permissions</h3><p>Each employee has a login, and you decide what they see.</p>
-        <div class="mini" aria-hidden="true"><div class="perm"><i>Section</i><i>Sees</i><i>Edits</i>
-          <span>Sales</span><span class="ck">✓</span><span class="ck">✓</span><span>Stock</span><span class="ck">✓</span><span class="ck off">✓</span><span>Profit</span><span class="ck off">✓</span><span class="ck off">✓</span></div></div></article>
-      <article class="nw w2"><span class="tag">New</span><h3>Cheques and installments</h3><p>Due dates, and a WhatsApp reminder to the customer.</p>
-        <div class="mini" aria-hidden="true"><div class="box"><div class="r"><span>Cheque · Ahmed</span><span class="pl">In 3 days</span></div><div class="r"><span>Installment 2 of 6</span><span class="pl bad">Overdue</span></div><div class="r"><span>Cheque · supplier</span><span class="pl">Paid</span></div></div></div></article>
-      <article class="nw w2"><span class="tag">New</span><h3>Employee portal</h3><p>Employees see their pay and attendance on their phone, and nothing else.</p>
-        <div class="mini" aria-hidden="true"><div class="ph"><div><b>Your pay so far</b><div class="big">8,450</div><div class="box" style="border:0;padding:0;background:none"><div class="r"><span>Days worked</span><b>22</b></div><div class="r"><span>Advances</span><b>1,000</b></div></div></div></div></div></article>
-      <article class="nw w3"><span class="tag">New</span><h3>Your account is protected</h3><p>The main email is open on one computer and one phone at a time, so nobody gets into your account from another device.</p>
-        <div class="mini devs" aria-hidden="true"><div>Your computer<span class="pl">Open</span></div><div>Your phone<span class="pl">Open</span></div><div class="no">Another device<span>Refused</span></div></div></article>
-      <article class="nw w3"><span class="tag">New</span><h3>Seller name on invoices</h3><p>Every invoice shows who made the sale, so you know how each employee performs.</p>
-        <div class="mini" aria-hidden="true"><div class="box"><div class="r"><span>Invoice 1269</span><span>Seller: <b>Sam</b></span></div><div class="r"><span>Invoice 1270</span><span>Seller: <b>Leila</b></span></div></div></div></article>
-    </div>
-  </div>
-</section>
-
 <section class="band" id="features" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
@@ -657,7 +634,7 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   </div>
 </dialog>
 
-<dialog id="zoom" aria-label="Enlarged picture"><button type="button" aria-label="Close">×</button><div class="pane"><img alt=""></div><div class="pan" hidden>Drag the picture to see the rest</div></dialog>
+<dialog id="zoom" aria-label="Enlarged picture"><button type="button" class="zclose" aria-label="Close">×</button><div class="pane"><img alt=""></div><div class="pan" hidden>Drag the picture to see the rest</div><div class="znav"><button type="button" class="zprev" aria-label="Previous">‹</button><span class="zcount" aria-live="polite"></span><button type="button" class="znext" aria-label="Next">›</button></div></dialog>
 <script>
 {
   const tiles = [['Black tea', '120'], ['Olive oil', '385'], ['Sugar 2 kg', '85'], ['Basmati rice', '185'], ['Coffee', '260'], ['Pasta', '45'], ['Milk', '38'], ['White cheese', '210'], ['Biscuits', '30']];
@@ -704,17 +681,46 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   gal.innerHTML = shots.map(([f, t]) => `<figure><picture><source srcset="../img/en/${f}.webp" type="image/webp"><img src="../img/en/${f}.jpg" width="720" height="1280" alt="${t} screen in the Amimar app" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
   document.getElementById('gallery-pc').innerHTML = pcShots.map(([f, t]) => `<figure><picture><source srcset="../img/en/${f}.webp" type="image/webp"><img src="../img/en/${f}.jpg" width="1280" height="720" alt="${t} screen in the Amimar computer program" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
   const zoom = document.getElementById('zoom'), zimg = zoom.querySelector('img'), zpane = zoom.querySelector('.pane'), zpan = zoom.querySelector('.pan');
+  const znav = zoom.querySelector('.znav'), zprev = zoom.querySelector('.zprev'), znext = zoom.querySelector('.znext'), zcount = zoom.querySelector('.zcount');
+  const zrtl = document.documentElement.dir === 'rtl';
+  let zlist = [], zi = 0;
+  const zshow = (i) => {
+    if (i < 0 || i >= zlist.length) return;
+    zi = i;
+    const im = zlist[zi];
+    zimg.className = Number(im.getAttribute('width')) > Number(im.getAttribute('height')) ? 'wide' : 'tall';
+    zimg.src = im.currentSrc || im.src; zimg.alt = im.alt;
+    znav.hidden = zlist.length < 2; zcount.textContent = (zi + 1) + ' / ' + zlist.length;
+    zprev.disabled = zi === 0; znext.disabled = zi === zlist.length - 1;
+    requestAnimationFrame(() => { zpane.scrollTop = 0; zpane.scrollLeft = 0; zpan.hidden = zpane.scrollWidth <= zpane.clientWidth + 4; });
+  };
   document.addEventListener('click', (e) => {
     const im = e.target.closest('.shots img, .syncpic img');
     if (!im) return;
-    const wide = im.naturalWidth > im.naturalHeight;
-    zimg.className = wide ? 'wide' : 'tall'; zimg.src = im.currentSrc || im.src; zimg.alt = im.alt;
+    const strip = im.closest('.shots');
+    zlist = strip ? [...strip.querySelectorAll('img')] : [im];
+    zshow(zlist.indexOf(im));
     zoom.showModal();
-    requestAnimationFrame(() => { zpane.scrollTop = 0; zpane.scrollLeft = 0; zpan.hidden = zpane.scrollWidth <= zpane.clientWidth + 4; });
   });
-  zoom.querySelector('button').addEventListener('click', () => zoom.close());
+  zoom.querySelector('.zclose').addEventListener('click', () => zoom.close());
+  zprev.addEventListener('click', () => zshow(zi - 1));
+  znext.addEventListener('click', () => zshow(zi + 1));
   zoom.addEventListener('click', (e) => { if (e.target === zoom || e.target === zpane) zoom.close(); });
+  zoom.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') zshow(zi + (zrtl ? 1 : -1));
+    if (e.key === 'ArrowRight') zshow(zi + (zrtl ? -1 : 1));
+  });
   zpane.addEventListener('scroll', () => { zpan.hidden = true; }, { passive: true });
+  // a sideways swipe turns the page; on a wide picture it first moves the picture, and turns the page once the picture is at its end
+  let zt = null;
+  zpane.addEventListener('touchstart', (e) => { const t = e.touches[0]; zt = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, l: zpane.scrollLeft } : null; }, { passive: true });
+  zpane.addEventListener('touchend', (e) => {
+    if (!zt) return;
+    const t = e.changedTouches[0], dx = t.clientX - zt.x, dy = t.clientY - zt.y, still = Math.abs(zpane.scrollLeft - zt.l) < 2;
+    zt = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || !still) return;
+    zshow(zi + ((dx > 0) === zrtl ? 1 : -1));
+  }, { passive: true });
   document.querySelectorAll('.shots-nav button').forEach((b) => b.addEventListener('click', () => {
     const g = document.getElementById(b.parentElement.dataset.for || 'gallery');
     const step = g.querySelector('figure').offsetWidth + 18;
