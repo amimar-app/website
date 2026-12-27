@@ -656,7 +656,7 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   ftabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showCat(b.dataset.cat); });
   showCat('s');
 
-  const shots = [['sales', 'البيع'], ['invoices', 'الفواتير'], ['customer', 'العملاء'], ['reports', 'التقارير'], ['payroll', 'الرواتب'], ['items', 'المخزون']];
+  const shots = [['home', 'الرئيسية'], ['dashboard', 'لوحة التحكم'], ['sales', 'البيع'], ['invoices', 'الفواتير'], ['customer', 'العملاء'], ['reports', 'التقارير'], ['payroll', 'الرواتب'], ['items', 'المخزون']];
   const pcShots = [['pc-pos', 'نقطة البيع'], ['pc-invoices', 'الفواتير'], ['pc-products', 'المنتجات والمخزون'], ['pc-clients', 'العملاء'], ['pc-payroll', 'الرواتب']];
   const gal = document.getElementById('gallery');
   gal.innerHTML = shots.map(([f, t]) => `<figure><picture><source srcset="img/${f}.webp" type="image/webp"><img src="img/${f}.jpg" width="720" height="1280" alt="شاشة ${t} في تطبيق Amimar" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
