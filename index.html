@@ -92,6 +92,8 @@ p{margin:0}
 .shots img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:24px;border:1px solid var(--line);box-shadow:0 18px 34px -20px #0007;background:var(--card)}
 .shots figcaption{margin-top:10px;text-align:center;font-weight:800;font-size:15px}
 .shots-nav{display:flex;gap:8px;margin-inline-start:auto}
+.shots.pc{margin-top:14px}.shots.pc figure{width:min(460px,86vw)}.shots.pc img{aspect-ratio:16/9;border-radius:16px}
+.pc-head{margin-top:26px;align-items:center}.pc-head h3{margin:0;font-size:22px}
 .shots-nav button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:900 20px Tajawal,sans-serif;cursor:pointer}
 .shots-nav button:hover{border-color:var(--green);color:var(--green)}
 .head-row{display:flex;align-items:end;gap:16px;flex-wrap:wrap}
@@ -474,7 +476,7 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
         <li><span class="n">3</span><div><h3>تتابع وتقرّر من هاتفك</h3><p>مبيعات اليوم، وديون العملاء، والأصناف الناقصة، ومن حضر من الموظفين. وتصلك تذكيرات المهام حتى والتطبيق مغلق.</p></div></li>
       </ol>
     </div>
-    <figure class="syncpic" style="margin:0"><picture><source srcset="img/sync.webp" type="image/webp"><img src="img/sync.jpg" width="720" height="1280" alt="لوحة التحكم على الحاسوب والصفحة الرئيسية على الهاتف بالأرقام نفسها" loading="lazy"></picture></figure>
+    <figure class="syncpic" style="margin:0"><picture><source srcset="img/home.webp" type="image/webp"><img src="img/home.jpg" width="720" height="1280" alt="الصفحة الرئيسية في تطبيق الهاتف: المبيعات والأرباح والديون في شاشة واحدة" loading="lazy"></picture></figure>
   </div>
 </section>
 
@@ -523,11 +525,13 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
       <div class="sec-head">
         <span class="eyebrow">لقطات الشاشة</span>
         <h2>جولة في التطبيق</h2>
-        <p class="lead">شاشات من تطبيق الهاتف، بالبيانات نفسها التي على الحاسوب.</p>
+        <p class="lead">شاشات من تطبيق الهاتف ومن برنامج الحاسوب.</p>
       </div>
       <div class="shots-nav"><button type="button" data-dir="1" aria-label="السابق">›</button><button type="button" data-dir="-1" aria-label="التالي">‹</button></div>
     </div>
     <div class="shots" id="gallery" tabindex="0" aria-label="لقطات الشاشة"></div>
+    <div class="head-row pc-head"><h3>برنامج الحاسوب</h3><div class="shots-nav" data-for="gallery-pc"><button type="button" data-dir="1" aria-label="السابق">›</button><button type="button" data-dir="-1" aria-label="التالي">‹</button></div></div>
+    <div class="shots pc" id="gallery-pc" tabindex="0" aria-label="لقطات برنامج الحاسوب"></div>
   </div>
 </section>
 
@@ -693,12 +697,15 @@ h1{font-weight:800;line-height:1.12}h2{font-weight:800;line-height:1.15}h3{font-
   ftabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showCat(b.dataset.cat); });
   showCat('s');
 
-  const shots = [['home', 'الصفحة الرئيسية'], ['cashier', 'نقطة البيع'], ['invoices', 'الفواتير'], ['stock', 'المخزون'], ['profits', 'الأرباح'], ['payroll', 'الرواتب'], ['assistant', 'المساعد الذكي']];
+  const shots = [['dashboard', 'لوحة التحكم'], ['sales', 'البيع'], ['invoices', 'الفواتير'], ['customer', 'العملاء'], ['reports', 'التقارير'], ['payroll', 'الرواتب'], ['items', 'المخزون']];
+  const pcShots = [['pc-dashboard', 'لوحة التحكم'], ['pc-pos', 'نقطة البيع'], ['pc-invoices', 'الفواتير'], ['pc-products', 'المنتجات والمخزون'], ['pc-clients', 'العملاء'], ['pc-payroll', 'الرواتب']];
   const gal = document.getElementById('gallery');
   gal.innerHTML = shots.map(([f, t]) => `<figure><picture><source srcset="img/${f}.webp" type="image/webp"><img src="img/${f}.jpg" width="720" height="1280" alt="شاشة ${t} في تطبيق Amimar" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
+  document.getElementById('gallery-pc').innerHTML = pcShots.map(([f, t]) => `<figure><picture><source srcset="img/${f}.webp" type="image/webp"><img src="img/${f}.jpg" width="1280" height="720" alt="شاشة ${t} في برنامج Amimar للحاسوب" loading="lazy"></picture><figcaption>${t}</figcaption></figure>`).join('');
   document.querySelectorAll('.shots-nav button').forEach((b) => b.addEventListener('click', () => {
-    const step = gal.querySelector('figure').offsetWidth + 18;
-    gal.scrollBy({ left: step * Number(b.dataset.dir), behavior: 'smooth' });
+    const g = document.getElementById(b.parentElement.dataset.for || 'gallery');
+    const step = g.querySelector('figure').offsetWidth + 18;
+    g.scrollBy({ left: step * Number(b.dataset.dir), behavior: 'smooth' });
   }));
 
   // night/day button: switches against what is showing now and remembers the choice
