@@ -675,10 +675,11 @@ small.cu{color:var(--green)!important;font-weight:700}
         <div><label for="fPriceCur">عملة السعر</label><select id="fPriceCur"><option value="USD">دولار $</option><option value="TRY">ليرة ₺</option><option value="EUR">يورو €</option></select></div>
       </div>
       <div class="f3">
-        <div><label for="fNote">ملاحظة على الوصل (اختياري)</label><input id="fNote" type="text" maxlength="200" autocomplete="off"></div>
+        <div><label for="fPhone">الهاتف على الوصل</label><input id="fPhone" type="tel" dir="ltr" maxlength="40" autocomplete="off"></div>
         <div><label for="fAmount">المبلغ المدفوع</label><input id="fAmount" class="num-in" data-dec="1" lang="en" dir="ltr" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
         <div><label for="fCur">العملة</label><select id="fCur"><option value="TRY">ليرة ₺</option><option value="USD">دولار $</option><option value="EUR">يورو €</option></select></div>
       </div>
+      <label for="fNote">ملاحظة على الوصل (اختياري)</label><input id="fNote" type="text" maxlength="200" autocomplete="off">
       <div class="sum"><span>المبلغ المقترح</span><div id="fSugg">—</div></div>
       <label class="ck" id="fRcBox"><input type="checkbox" id="fRc" checked> إنشاء وصل اشتراك</label>
       <p class="hint tiny">إذا كان الاشتراك سارياً تُضاف المدة إلى نهايته، والمبلغ المدفوع يُسجَّل في الأرباح.</p>
@@ -1117,6 +1118,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   const contactOf = (email) => contacts.find((c) => low(c.email) === low(email)) || null;
   const matches = (r) => { const q = $('q').value.trim().toLowerCase(); const c = contactOf(r.email); return !q || [r.email, r.business, r.country, c && c.phone, c && c.own_phone, c && c.note].some((v) => low(v).includes(q)); };
   // a number as WhatsApp and the phone want it: digits only (a leading 00 dropped); a Turkish 05… gets 90
+  const phoneOf = (email) => { const c = contactOf(email); return String((c && (c.phone || c.own_phone)) || '').trim(); };
   const waNum = (p) => { let d = String(p || '').replace(/[^\d]/g, '').replace(/^00/, ''); if (/^05\d{9}$/.test(d)) d = '9' + d; return d; };
   function contactLine(r) {
     const c = contactOf(r.email), ph = c && (c.phone || c.own_phone);
@@ -1305,7 +1307,7 @@ small.cu{color:var(--green)!important;font-weight:700}
     $('fEmp').value = String((r && r.max_employees) || 0);
     $('fUsers').value = String(staffOf(email)?.seats || 0);
     $('fCountry').value = r ? codeOf(r.country) : '';
-    $('fAmount').value = ''; $('fNote').value = ''; $('fRc').checked = true; priceMine = false; $('fPriceCur').value = 'USD';
+    $('fAmount').value = ''; $('fNote').value = ''; $('fPhone').value = r ? phoneOf(r.email) : ''; $('fRc').checked = true; priceMine = false; $('fPriceCur').value = 'USD';
     $('fMsg').className = 'msg'; resetCancel(); suggest();
   }
   let fFocus = null;
@@ -1905,7 +1907,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   async function saveReceipt(x) {
     const r = await rpc('amimar_admin_add_receipt', { p_req: x.req, p_email: x.email, p_name: x.name, p_plan_kind: x.plan_kind, p_months: x.months, p_days: x.days,
       p_starts: x.starts_on, p_ends: x.ends_on, p_max_employees: x.max_employees, p_seats: x.seats, p_price: x.price, p_price_cur: x.price_cur,
-      p_paid: x.paid, p_paid_cur: x.paid_cur, p_paid_on: x.paid_on, p_note: x.note });
+      p_paid: x.paid, p_paid_cur: x.paid_cur, p_paid_on: x.paid_on, p_note: x.note, p_phone: x.phone || '', p_country: x.country || '' });
     const row = Array.isArray(r) ? r[0] : r;
     receipts = [row, ...receipts.filter((y) => y.id !== row.id)].sort((a, b) => b.no - a.no);
     return row;
@@ -1926,16 +1928,18 @@ small.cu{color:var(--green)!important;font-weight:700}
 
   // the words on the paper, in the customer's language
   const RT = {
-    ar: { rtl: true, title: 'وصل اشتراك', date: 'التاريخ', to: 'المشترك', details: 'تفاصيل الاشتراك', plan: 'الباقة', time: 'المدة', from: 'من تاريخ', till: 'إلى تاريخ', emp: 'الموظفون', users: 'المستخدمون الإضافيون',
+    ar: { rtl: true, title: 'وصل اشتراك', date: 'التاريخ', country: 'البلد', to: 'المشترك', details: 'تفاصيل الاشتراك', plan: 'الباقة', time: 'المدة', from: 'من تاريخ', till: 'إلى تاريخ', emp: 'الموظفون', users: 'المستخدمون الإضافيون',
       nolimit: 'بلا حدّ', price: 'سعر الاشتراك', paid: 'المبلغ المدفوع', note: 'ملاحظة', thanks: 'شكراً لثقتك بـ Amimar', legal: 'هذا وصل استلام، وليس فاتورة ضريبية.', void: 'ملغى',
       plans: PLAN, days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], period: (m, d) => d ? (d <= 10 ? `${d} أيام` : `${d} يوماً`) : monthsTxt(m) },
-    tr: { title: 'Abonelik Makbuzu', date: 'Tarih', to: 'Abone', details: 'Abonelik bilgileri', plan: 'Paket', time: 'Süre', from: 'Başlangıç', till: 'Bitiş', emp: 'Çalışan', users: 'Ek kullanıcı',
+    tr: { title: 'Abonelik Makbuzu', date: 'Tarih', country: 'Ülke', to: 'Abone', details: 'Abonelik bilgileri', plan: 'Paket', time: 'Süre', from: 'Başlangıç', till: 'Bitiş', emp: 'Çalışan', users: 'Ek kullanıcı',
       nolimit: 'Sınırsız', price: 'Abonelik ücreti', paid: 'Ödenen tutar', note: 'Not', thanks: "Amimar'a güvendiğiniz için teşekkürler", legal: 'Bu bir tahsilat makbuzudur, vergi faturası değildir.', void: 'İPTAL',
       plans: PLANS_TR, days: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'], period: (m, d) => d ? `${d} gün` : m % 12 === 0 ? `${m / 12} yıl` : `${m} ay` },
-    en: { title: 'Subscription Receipt', date: 'Date', to: 'Subscriber', details: 'Subscription details', plan: 'Plan', time: 'Duration', from: 'From', till: 'To', emp: 'Employees', users: 'Extra users',
+    en: { title: 'Subscription Receipt', date: 'Date', country: 'Country', to: 'Subscriber', details: 'Subscription details', plan: 'Plan', time: 'Duration', from: 'From', till: 'To', emp: 'Employees', users: 'Extra users',
       nolimit: 'Unlimited', price: 'Subscription price', paid: 'Amount paid', note: 'Note', thanks: 'Thank you for choosing Amimar', legal: 'This is a payment receipt, not a tax invoice.', void: 'CANCELLED',
       plans: PLANS_EN, days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], period: (m, d) => d ? `${d} days` : m % 12 === 0 ? (m === 12 ? '1 year' : `${m / 12} years`) : m === 1 ? '1 month' : `${m} months` },
   };
+  // the country in the paper's language (kept as two letters; one written by hand stays as written)
+  const landOf = (v, lang) => { const k = codeOf(v); if (!k) return String(v || ''); if (lang === 'ar') return COUNTRIES.find(([c]) => c === k)[1]; try { return new Intl.DisplayNames([lang], { type: 'region' }).of(k); } catch { return k; } };
   const dmy = (i) => { const [y, m, d] = String(i).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
   const cash = (n, c) => `${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} ${SYM[c] || c}`;
   // the building of the logo, drawn (no picture to wait for)
@@ -1951,7 +1955,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   // the paper is drawn once: what is seen is what is saved, printed and sent. The design Ahmed chose (1 Jan 2027): a pale
   // green band for its look only, all the words on the white; in the name the first two letters are green, the rest black.
   async function drawReceipt(x, lang) {
-    const T = RT[lang], rtl = !!T.rtl, W = 620, H = 874, Z = 2, BAND = 120, M = 40, G = '#1E8A5E', INK = '#17211C', MUT = '#6B756E', LINE = '#E9E3D7', RED = '#C2412D';
+    const T = RT[lang], rtl = !!T.rtl, W = 620, H = 874, Z = 3, BAND = 120, M = 40, G = '#1E8A5E', INK = '#17211C', MUT = '#6B756E', LINE = '#E9E3D7', RED = '#C2412D';
     try { await Promise.all([500, 700, 800, 900].map((w) => document.fonts.load(`${w} 40px Tajawal`, 'وصل Aş'))); } catch {}
     const cv = document.createElement('canvas'); cv.width = W * Z; cv.height = H * Z;
     const c = cv.getContext('2d'); c.scale(Z, Z); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
@@ -1972,16 +1976,18 @@ small.cu{color:var(--green)!important;font-weight:700}
     rcMark(c, lx, 44, 50, G, '#34A873', '#fff'); c.direction = 'ltr'; c.textAlign = 'left'; c.fillStyle = G; c.fillText('Am', lx + 58, 77); c.fillStyle = INK; c.fillText('imar', lx + 58 + w1, 77);
     put(T.title, E, 79, 31, 900, INK, 'end', IN - lw - 18, false, 0.5);
     // who, and the day
-    c.fillStyle = G; c.fillRect(rtl ? S - 4 : S, 129, 4, 50);
+    c.fillStyle = G; const land = landOf(x.country, lang), more = x.phone || land ? 27 : 0; c.fillRect(rtl ? S - 4 : S, 129, 4, 50 + more);
     const day = `${T.days[dateOf(x.paid_on).getDay()]} ${iso(dmy(x.paid_on))}`, n = rtl ? S - 18 : S + 18;
     put(T.date, E, 144, 15, 700, MUT, 'end'); const dw = put(day, E, 169, 18, 800, INK, 'end', 190);
     put(x.name || x.email, n, x.name ? 148 : 160, 22, 900, INK, '', IN - dw - 36, false, 0.6); if (x.name) put(x.email, n, 171, 14, 500, MUT, '', IN - dw - 36, true);
+    let cw = 0; if (land) { cw = put(land, E, 197, 16, 800, INK, 'end', 130); cw += 7; cw += put(T.country + ':', rtl ? E + cw : E - cw, 197, 15, 700, MUT, 'end'); }
+    if (x.phone) put(x.phone, n, 197, 16, 800, INK, '', IN - cw - 36, true);
     // what was given
-    put(T.details, S, 214, 18, 900, G);
+    put(T.details, S, 214 + more, 18, 900, G);
     const rows_ = [[T.plan, T.plans[x.plan_kind] || '—'], [T.time, T.period(x.months, x.days)], [T.from, iso(dmy(x.starts_on))], [T.till, iso(dmy(x.ends_on))]];
     if (HAS_EMP[x.plan_kind]) rows_.push([T.emp, x.max_employees ? String(x.max_employees) : T.nolimit]);
     if (x.seats) rows_.push([T.users, String(x.seats)]);
-    let y = 224; for (const [k, v] of rows_) { const kw = put(k, S, y + 27, 16, 700, MUT); put(v, E, y + 27, 17.5, 800, INK, 'end', IN - kw - 20); y += 49; rule(y - 1); }
+    let y = 224 + more; for (const [k, v] of rows_) { const kw = put(k, S, y + 27, 16, 700, MUT); put(v, E, y + 27, 17.5, 800, INK, 'end', IN - kw - 20); y += 49; rule(y - 1); }
     // the money, side by side: what was taken and the price (Ahmed: nothing about a remaining amount)
     y += 20; c.beginPath(); c.roundRect(L + 0.5, y + 0.5, IN - 1, 98, 16); c.fillStyle = '#F2F8F4'; c.fill(); c.strokeStyle = '#BFDDCD'; c.lineWidth = 1; c.stroke();
     const at = (k) => rtl ? R - 20 - k : L + 20 + k, room = IN - 40;
@@ -2026,7 +2032,7 @@ small.cu{color:var(--green)!important;font-weight:700}
     const plan = (p && p.plan_kind) || (r && PLAN[r.plan_kind] && r.plan_kind) || 6, dm = p && /^(\d+) أيام$/.exec(p.note || '');
     const months = dm ? 0 : Number((p && p.months) || 12), days = dm ? Number(dm[1]) : 0;
     const ends = r && r.ends ? String(r.ends).slice(0, 10) : plus(today, months, days), emp = (r && r.max_employees) || 0, seats = staffOf(email)?.seats || 0;
-    return { req: crypto.randomUUID(), email, name: (r && r.business) || '', plan_kind: plan, months, days, starts_on: plus(ends, -months, -days), ends_on: ends, max_employees: emp, seats,
+    return { req: crypto.randomUUID(), email, name: (r && r.business) || '', phone: phoneOf(email), country: r ? codeOf(r.country) || r.country || '' : '', plan_kind: plan, months, days, starts_on: plus(ends, -months, -days), ends_on: ends, max_employees: emp, seats,
       price: PRICE[plan] ? priceOf(plan, months, days, emp, seats) : 0, price_cur: 'USD', paid: p ? Number(p.amount) : 0, paid_cur: p ? p.currency : 'USD', paid_on: p ? dayOf(new Date(p.paid_at)) : today, note: '' };
   }
   async function drawRc() {
@@ -2041,17 +2047,17 @@ small.cu{color:var(--green)!important;font-weight:700}
     const im = el('img', 'rimg'); im.src = cv.toDataURL('image/png');
     im.alt = `وصل اشتراك، ${nameOf(rowOf(x.email), x.email)}، ${PLAN[x.plan_kind]}، ${monthsTxt(x.months) || x.days + ' يوماً'}، السعر ${cash(x.price, x.price_cur)}، المدفوع ${cash(x.paid, x.paid_cur)}، بتاريخ ${dmy(x.paid_on)}`;
     box.append(im);
-    const blob = () => new Promise((ok) => cv.toBlob(ok, 'image/png')), file = `Amimar-${String(x.paid_on).slice(0, 10)}.png`, a = el('div', 'ractions');
-    a.append(btn('b-green', 'إرسال واتساب', async () => {
-      const c = contactOf(x.email), n = waNum(c && (c.phone || c.own_phone)), b = await blob(), f = new File([b], file, { type: 'image/png' });
+    const blob = () => new Promise((ok) => cv.toBlob(ok, 'image/png')), base = ['Amimar', (x.name || x.email).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim().slice(0, 50), String(x.paid_on).slice(0, 10)].filter(Boolean).join(' - '), file = base + '.png', a = el('div', 'ractions');
+    a.append(btn('b-green', 'تنزيل PDF', async () => { saveAs(await pdfOf(cv), base + '.pdf'); }), btn('b-line', 'إرسال واتساب', async () => {
+      const n = waNum(x.phone || phoneOf(x.email)), b = await blob(), f = new File([b], file, { type: 'image/png' });
       if (navigator.maxTouchPoints > 0 && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch {} return; } // a phone: its own share list
       let copied = false; try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); copied = true; } catch {}
       if (!copied) saveAs(b, file);
       window.open('https://wa.me/' + n, '_blank', 'noopener');
       toast((copied ? 'نُسخت صورة الوصل: الصقها في المحادثة (Ctrl+V)' : 'حُفظت صورة الوصل: أرفقها في المحادثة') + (n ? '' : ' · رقمه غير محفوظ، اختر المحادثة'), true);
-    }), btn('b-line', 'حفظ صورة', async () => { saveAs(await blob(), file); }), btn('b-line', 'طباعة / PDF', () => {
+    }), btn('b-line', 'حفظ صورة', async () => { saveAs(await blob(), file); }), btn('b-line', 'طباعة', () => {
       const p = $('rPrint'), i = new Image(); p.textContent = ''; i.alt = ''; p.append(i);
-      i.onload = () => { document.body.classList.add('rprint'); const t = document.title; document.title = `Amimar-${String(x.paid_on).slice(0, 10)}`; window.print(); document.title = t; document.body.classList.remove('rprint'); p.textContent = ''; };
+      i.onload = () => { document.body.classList.add('rprint'); const t = document.title; document.title = base; window.print(); document.title = t; document.body.classList.remove('rprint'); p.textContent = ''; };
       i.src = im.src;
     }), btn('b-line', '＋ وصل آخر', () => { rcNow.draft = draftFor(x.email); drawRc(); }));
     if (!x.void_at) {
@@ -2064,6 +2070,18 @@ small.cu{color:var(--green)!important;font-weight:700}
     }
     box.append(a);
   }
+  async function pdfOf(cv) {
+    const jpg = new Uint8Array(await (await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.95))).arrayBuffer());
+    const W = 419.53, H = Math.round(W * cv.height / cv.width * 100) / 100, draw = `q ${W} 0 0 ${H} 0 0 cm /P Do Q`, enc = new TextEncoder(), parts = [], at = []; let n = 0;
+    const add = (d) => { const u = typeof d === 'string' ? enc.encode(d) : d; parts.push(u); n += u.length; }, obj = (i, d) => { at[i] = n; add(`${i} 0 obj\n`); add(d); };
+    add('%PDF-1.4\n'); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
+    obj(1, '<</Type/Catalog/Pages 2 0 R>>\nendobj\n'); obj(2, '<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');
+    obj(3, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</P 4 0 R>>>>/Contents 5 0 R>>\nendobj\n`);
+    obj(4, `<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`); add(jpg); add('\nendstream\nendobj\n');
+    obj(5, `<</Length ${draw.length}>>\nstream\n${draw}\nendstream\nendobj\n`); obj(6, '<</Title(Amimar)/Producer(Amimar)>>\nendobj\n');
+    const x = n; add(`xref\n0 7\n0000000000 65535 f \n${[1, 2, 3, 4, 5, 6].map((i) => String(at[i]).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size 7/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
   function saveAs(b, name) { const u = URL.createObjectURL(b), a = el('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   // a receipt written by hand: for those subscribed before the receipts, or after a lost answer
   function rcForm(box, d) {
@@ -2075,6 +2093,8 @@ small.cu{color:var(--green)!important;font-weight:700}
     const txt = (v, dec) => { const i = el('input', dec ? 'num-in' : ''); i.type = 'text'; i.value = v; i.autocomplete = 'off'; if (dec) { i.inputMode = 'decimal'; i.dir = 'ltr'; i.addEventListener('input', () => { const n = i.value.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x6F0)).replace(/[\u066B,،]/g, '.').replace(/[^0-9.]/g, '').replace(/^(\d*\.\d{0,2}).*$/, '$1'); if (n !== i.value) i.value = n; }); } return i; };
     const dat = (v) => { const i = el('input'); i.type = 'date'; i.value = v; return i; }, curs = [['USD', 'دولار $'], ['TRY', 'ليرة ₺'], ['EUR', 'يورو €']];
     const nm = txt(d.name); nm.maxLength = 120; add('name', 'اسم المشترك على الوصل', nm, true);
+    const ph = txt(d.phone || ''); ph.type = 'tel'; ph.dir = 'ltr'; ph.maxLength = 40; add('phone', 'رقم الهاتف', ph);
+    const lands = [['', '—'], ...COUNTRIES.map(([c, n]) => [c, n])]; if (d.country && !codeOf(d.country)) lands.push([d.country, d.country]); add('country', 'البلد', pick(lands, codeOf(d.country) || d.country || ''));
     add('plan', 'الباقة', pick([6, 4, 5, 3, 2, 1].map((k) => [String(k), PLAN[k]]), d.plan_kind));
     add('time', 'المدة', pick([['d10', '10 أيام'], ['1', 'شهر'], ['3', '3 أشهر'], ['6', '6 أشهر'], ['12', 'سنة'], ['24', 'سنتان']], d.days ? 'd' + d.days : d.months));
     add('starts', 'من تاريخ', dat(d.starts_on)); add('ends', 'إلى تاريخ', dat(d.ends_on));
@@ -2086,7 +2106,7 @@ small.cu{color:var(--green)!important;font-weight:700}
     F.time.addEventListener('change', again); F.plan.addEventListener('change', again);
     F.starts.addEventListener('change', () => { const [m, dd] = time(); if (F.starts.value) F.ends.value = plus(F.starts.value, m, dd); });
     const msg = el('div', 'msg'), go = btn('b-green', 'حفظ الوصل', async () => {
-      const [m, dd] = time(), x = { ...d, name: F.name.value.trim(), plan_kind: Number(F.plan.value), months: m, days: dd, starts_on: F.starts.value, ends_on: F.ends.value,
+      const [m, dd] = time(), x = { ...d, name: F.name.value.trim(), phone: F.phone.value.trim(), country: F.country.value, plan_kind: Number(F.plan.value), months: m, days: dd, starts_on: F.starts.value, ends_on: F.ends.value,
         price: Number(F.price.value || 0), price_cur: F.priceCur.value, paid: Number(F.paid.value || 0), paid_cur: F.paidCur.value, paid_on: F.on.value, note: F.note.value.trim() };
       if (!x.starts_on || !x.ends_on || !x.paid_on) { show(msg, 'اكتب التواريخ الثلاثة', false); return; }
       if (x.ends_on < x.starts_on) { show(msg, 'تاريخ النهاية قبل تاريخ البداية', false); return; }
@@ -2142,7 +2162,7 @@ small.cu{color:var(--green)!important;font-weight:700}
         let rc = null;
         if (wantRc) {
           const ends = String(res).replace('ok:', '').slice(0, 10), { months, days } = period();
-          rc = { req: crypto.randomUUID(), email, name: (was && was.business) || '', plan_kind: Number($('fPlan').value), months, days, ends_on: ends,
+          rc = { req: crypto.randomUUID(), email, name: (was && was.business) || '', phone: $('fPhone').value.trim(), country: $('fCountry').value || (was ? codeOf(was.country) || was.country || '' : ''), plan_kind: Number($('fPlan').value), months, days, ends_on: ends,
             starts_on: startOf(ends, months, days, [oldEnd > today ? oldEnd : '', today]), max_employees: emp, seats: want,
             price: Number($('fPrice').value || 0), price_cur: $('fPriceCur').value, paid: amount > 0 ? amount : 0, paid_cur: $('fCur').value, paid_on: today, note: $('fNote').value.trim() };
           try { rc = await saveReceipt(rc); $('fNote').value = ''; }
