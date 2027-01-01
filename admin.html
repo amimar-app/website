@@ -1928,13 +1928,13 @@ small.cu{color:var(--green)!important;font-weight:700}
   // the words on the paper, in the customer's language
   const RT = {
     ar: { rtl: true, title: 'وصل اشتراك', no: 'رقم الوصل', date: 'التاريخ', to: 'المشترك', details: 'تفاصيل الاشتراك', plan: 'الباقة', time: 'المدة', from: 'من تاريخ', till: 'إلى تاريخ', emp: 'الموظفون', users: 'المستخدمون الإضافيون',
-      nolimit: 'بلا حدّ', price: 'سعر الاشتراك', paid: 'المبلغ المدفوع', rest: 'المتبقي', full: 'مدفوع بالكامل', note: 'ملاحظة', thanks: 'شكراً لثقتك بـ Amimar', legal: 'هذا وصل استلام، وليس فاتورة ضريبية.', void: 'ملغى',
+      nolimit: 'بلا حدّ', price: 'سعر الاشتراك', paid: 'المبلغ المدفوع', note: 'ملاحظة', thanks: 'شكراً لثقتك بـ Amimar', legal: 'هذا وصل استلام، وليس فاتورة ضريبية.', void: 'ملغى',
       plans: PLAN, days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], period: (m, d) => d ? (d <= 10 ? `${d} أيام` : `${d} يوماً`) : monthsTxt(m) },
     tr: { title: 'Abonelik Makbuzu', no: 'Makbuz no', date: 'Tarih', to: 'Abone', details: 'Abonelik bilgileri', plan: 'Paket', time: 'Süre', from: 'Başlangıç', till: 'Bitiş', emp: 'Çalışan', users: 'Ek kullanıcı',
-      nolimit: 'Sınırsız', price: 'Abonelik ücreti', paid: 'Ödenen tutar', rest: 'Kalan', full: 'Tamamı ödendi', note: 'Not', thanks: "Amimar'a güvendiğiniz için teşekkürler", legal: 'Bu bir tahsilat makbuzudur, vergi faturası değildir.', void: 'İPTAL',
+      nolimit: 'Sınırsız', price: 'Abonelik ücreti', paid: 'Ödenen tutar', note: 'Not', thanks: "Amimar'a güvendiğiniz için teşekkürler", legal: 'Bu bir tahsilat makbuzudur, vergi faturası değildir.', void: 'İPTAL',
       plans: PLANS_TR, days: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'], period: (m, d) => d ? `${d} gün` : m % 12 === 0 ? `${m / 12} yıl` : `${m} ay` },
     en: { title: 'Subscription Receipt', no: 'Receipt no.', date: 'Date', to: 'Subscriber', details: 'Subscription details', plan: 'Plan', time: 'Duration', from: 'From', till: 'To', emp: 'Employees', users: 'Extra users',
-      nolimit: 'Unlimited', price: 'Subscription price', paid: 'Amount paid', rest: 'Remaining', full: 'Paid in full', note: 'Note', thanks: 'Thank you for choosing Amimar', legal: 'This is a payment receipt, not a tax invoice.', void: 'CANCELLED',
+      nolimit: 'Unlimited', price: 'Subscription price', paid: 'Amount paid', note: 'Note', thanks: 'Thank you for choosing Amimar', legal: 'This is a payment receipt, not a tax invoice.', void: 'CANCELLED',
       plans: PLANS_EN, days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], period: (m, d) => d ? `${d} days` : m % 12 === 0 ? (m === 12 ? '1 year' : `${m / 12} years`) : m === 1 ? '1 month' : `${m} months` },
   };
   const dmy = (i) => { const [y, m, d] = String(i).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
@@ -1983,17 +1983,11 @@ small.cu{color:var(--green)!important;font-weight:700}
     if (HAS_EMP[x.plan_kind]) rows_.push([T.emp, x.max_employees ? String(x.max_employees) : T.nolimit]);
     if (x.seats) rows_.push([T.users, String(x.seats)]);
     let y = 224; for (const [k, v] of rows_) { const kw = put(k, S, y + 27, 16, 700, MUT); put(v, E, y + 27, 17.5, 800, INK, 'end', IN - kw - 20); y += 49; rule(y - 1); }
-    // the money, side by side
-    const same = x.price_cur === x.paid_cur, rest = same ? Math.round((x.price - x.paid) * 100) / 100 : null;
+    // the money, side by side: what was taken and the price (Ahmed: nothing about a remaining amount)
     y += 20; c.beginPath(); c.roundRect(L + 0.5, y + 0.5, IN - 1, 98, 16); c.fillStyle = '#F2F8F4'; c.fill(); c.strokeStyle = '#BFDDCD'; c.lineWidth = 1; c.stroke();
     const at = (k) => rtl ? R - 20 - k : L + 20 + k, room = IN - 40;
-    put(T.paid, at(0), y + 29, 15, 700, MUT, '', 170); put(cash(x.paid, x.paid_cur), at(0), y + 74, 40, 900, G, '', rest === null ? 200 : 152, true, 0.3);
-    if (rest === null) { put(T.price, at(room), y + 47, 15, 700, MUT, 'end', 150); put(cash(x.price, x.price_cur), at(room), y + 76, 25, 900, INK, 'end', 150, true, 0.3); }
-    else {
-      put(T.price, at(room * 0.59), y + 47, 15, 700, MUT, 'mid', 118); put(cash(x.price, x.price_cur), at(room * 0.59), y + 76, 25, 900, INK, 'mid', 106, true, 0.3);
-      if (rest > 0) { put(T.rest, at(room), y + 47, 15, 700, MUT, 'end', 92); put(cash(rest, x.paid_cur), at(room), y + 76, 25, 900, RED, 'end', 92, true, 0.3); }
-      else if (x.paid > 0) { put('✓', at(room - 44), y + 48, 24, 900, G, 'mid'); put(T.full, at(room - 44), y + 74, 15, 800, G, 'mid', 96); }
-    }
+    put(T.paid, at(0), y + 29, 15, 700, MUT, '', 170); put(cash(x.paid, x.paid_cur), at(0), y + 74, 40, 900, G, '', 200, true, 0.3);
+    put(T.price, at(room), y + 47, 15, 700, MUT, 'end', 150); put(cash(x.price, x.price_cur), at(room), y + 76, 25, 900, INK, 'end', 150, true, 0.3);
     y += 99;
     if (x.note) {
       y += 30; const kw = put(T.note + ':', S, y, 16, 700, MUT) + 7; font(16, 700);
