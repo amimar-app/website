@@ -1938,62 +1938,76 @@ small.cu{color:var(--green)!important;font-weight:700}
       plans: PLANS_EN, days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], period: (m, d) => d ? `${d} days` : m % 12 === 0 ? (m === 12 ? '1 year' : `${m / 12} years`) : m === 1 ? '1 month' : `${m} months` },
   };
   const dmy = (i) => { const [y, m, d] = String(i).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
-  const cash = (n, c) => `${Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${SYM[c] || c}`;
-  let rcLogo = null;
-  const logoReady = () => rcLogo || (rcLogo = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { rcLogo = null; ok(null); }; i.src = '/img/email-logo.png'; }));
+  const cash = (n, c) => `${Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} ${SYM[c] || c}`;
+  // the building of the logo, drawn (no picture to wait for)
+  function rcMark(c, x, y, h, a, b, w) {
+    c.save(); c.translate(x, y); c.scale(h / 220, h / 220);
+    const bx = (X, Y, W, H, R, col) => { c.beginPath(); c.roundRect(X - 143, Y - 156, W, H, R); c.fillStyle = col; c.fill(); };
+    bx(143, 156, 121, 220, 16, a); bx(262, 209, 107, 167, 16, b);
+    for (const Y of [189, 235, 281]) for (const X of [166, 216]) bx(X, Y, 22, 22, 4, w);
+    for (const Y of [242, 282]) for (const X of [292, 334]) bx(X, Y, 20, 20, 4, w);
+    c.restore();
+  }
 
-  // the paper is drawn once: what is seen is what is saved, printed and sent
+  // the paper is drawn once: what is seen is what is saved, printed and sent. The design Ahmed chose (1 Jan 2027): a pale
+  // green band for its look only, all the words on the white; in the name the first two letters are green, the rest black.
   async function drawReceipt(x, lang) {
-    const T = RT[lang], rtl = !!T.rtl, W = 1240, H = 1748, M = 96, G = '#1E8A5E', INK = '#17211C', MUT = '#6B756E', LINE = '#E2D9C9';
+    const T = RT[lang], rtl = !!T.rtl, W = 620, H = 874, Z = 2, BAND = 120, M = 40, G = '#1E8A5E', INK = '#17211C', MUT = '#6B756E', LINE = '#E9E3D7', RED = '#C2412D';
     try { await Promise.all([500, 700, 800, 900].map((w) => document.fonts.load(`${w} 40px Tajawal`, 'وصل Aş'))); } catch {}
-    const logo = await logoReady(), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.fillStyle = G; c.fillRect(0, 0, W, 18);
-    const S = rtl ? W - M : M, E = rtl ? M : W - M; // where a line starts and where it ends
-    const put = (t, x_, y, size, w, col, end, max, ltr) => {
-      c.font = `${w} ${size}px Tajawal, "Segoe UI", Tahoma, sans-serif`; c.fillStyle = col; c.direction = ltr ? 'ltr' : rtl ? 'rtl' : 'ltr';
-      c.textAlign = (end ? !rtl : rtl) ? 'right' : 'left';
-      let s = String(t); if (max) { let z = size; while (c.measureText(s).width > max && z > size * 0.72) { z -= 1; c.font = `${w} ${z}px Tajawal, "Segoe UI", Tahoma, sans-serif`; } while (s.length > 1 && c.measureText(s + (t === s ? '' : '…')).width > max) s = s.slice(0, -1); if (s !== String(t)) s += '…'; }
-      c.fillText(s, x_, y);
+    const cv = document.createElement('canvas'); cv.width = W * Z; cv.height = H * Z;
+    const c = cv.getContext('2d'); c.scale(Z, Z); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    // the white part: from the line's start (S) to its end (E); the band stands at the start side
+    const L = rtl ? M : BAND + M, R = rtl ? W - BAND - M : W - M, S = rtl ? R : L, E = rtl ? L : R, IN = R - L, BX = rtl ? W - BAND : 0;
+    c.fillStyle = '#E3F1E9'; c.fillRect(BX, 0, BAND, H); rcMark(c, BX + 9, H - 94, 102, '#B5DAC6', '#BFE0CE', '#E3F1E9');
+    const font = (size, w) => { c.font = `${w} ${size}px Tajawal, "Segoe UI", Tahoma, sans-serif`; };
+    // one line of words; a long one is made a little smaller, then cut
+    const put = (t, X, y, size, w, col, side, max, ltr, low_ = 0.72) => {
+      font(size, w); c.fillStyle = col; c.direction = ltr ? 'ltr' : rtl ? 'rtl' : 'ltr'; c.textAlign = side === 'mid' ? 'center' : (side === 'end' ? !rtl : rtl) ? 'right' : 'left';
+      let q = String(t);
+      if (max) { let z = size; while (c.measureText(q).width > max && z > size * low_) { z -= 0.5; font(z, w); } if (c.measureText(q).width > max) { while (q.length > 1 && c.measureText(q + '…').width > max) q = q.slice(0, -1); q += '…'; } }
+      c.fillText(q, X, y); return c.measureText(q).width;
     };
-    const box = (y, h, fill, stroke) => { c.beginPath(); c.roundRect(M, y, W - 2 * M, h, 22); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke(); } };
-    // head: the logo, the title, the number and the day
-    if (logo) { const w = 400, h = w * logo.height / logo.width; c.drawImage(logo, rtl ? W - M - w : M, 84, w, h); } else put('Amimar', S, 160, 84, 900, G);
-    put(T.title, E, 142, 58, 900, INK, true, 560);
-    put(`${T.no}: ${rcNo(x)}`, E, 196, 32, 700, MUT, true);
-    c.fillStyle = LINE; c.fillRect(M, 240, W - 2 * M, 2);
-    const day = T.days[dateOf(x.paid_on).getDay()];
-    put(T.date, S, 306, 30, 700, MUT); put(`${day}  ${iso(dmy(x.paid_on))}`, S, 356, 42, 800, INK, false, 480);
-    put(T.to, E, 306, 30, 700, MUT, true); put(x.name || x.email, E, 356, 42, 800, INK, true, 520);
-    if (x.name) put(x.email, E, 400, 28, 500, MUT, true, 520, true);
+    const rule = (y, col = LINE) => { c.fillStyle = col; c.fillRect(L, y, IN, 1); };
+    // head: the logo, then the title and the number
+    font(39, 900); const w1 = c.measureText('Am').width, w2 = c.measureText('imar').width, lw = 48 + 10 + w1 + w2, lx = rtl ? R - lw : L;
+    rcMark(c, lx, 44, 50, G, '#34A873', '#fff'); c.direction = 'ltr'; c.textAlign = 'left'; c.fillStyle = G; c.fillText('Am', lx + 58, 77); c.fillStyle = INK; c.fillText('imar', lx + 58 + w1, 77);
+    put(T.title, E, 69, 31, 900, INK, 'end', IN - lw - 18, false, 0.5); put(`${T.no}: ${rcNo(x)}`, E, 96, 16, 700, MUT, 'end', IN - lw - 16);
+    // who, and the day
+    c.fillStyle = G; c.fillRect(rtl ? S - 4 : S, 129, 4, 50);
+    const day = `${T.days[dateOf(x.paid_on).getDay()]} ${iso(dmy(x.paid_on))}`, n = rtl ? S - 18 : S + 18;
+    put(T.date, E, 144, 15, 700, MUT, 'end'); const dw = put(day, E, 169, 18, 800, INK, 'end', 190);
+    put(x.name || x.email, n, x.name ? 148 : 160, 22, 900, INK, '', IN - dw - 36, false, 0.6); if (x.name) put(x.email, n, 171, 14, 500, MUT, '', IN - dw - 36, true);
     // what was given
+    put(T.details, S, 214, 18, 900, G);
     const rows_ = [[T.plan, T.plans[x.plan_kind] || '—'], [T.time, T.period(x.months, x.days)], [T.from, iso(dmy(x.starts_on))], [T.till, iso(dmy(x.ends_on))]];
     if (HAS_EMP[x.plan_kind]) rows_.push([T.emp, x.max_employees ? String(x.max_employees) : T.nolimit]);
     if (x.seats) rows_.push([T.users, String(x.seats)]);
-    let y = 466; put(T.details, S, y, 36, 900, G); y += 28;
-    const rh = 76; box(y, rows_.length * rh, '#FCFAF5', LINE);
-    const pad = 36, si = rtl ? S - pad : S + pad, ei = rtl ? E + pad : E - pad;
-    rows_.forEach(([k, v], i) => { const b = y + i * rh; if (i) { c.fillStyle = LINE; c.fillRect(M + pad, b, W - 2 * M - 2 * pad, 2); } put(k, si, b + 50, 34, 700, MUT); put(v, ei, b + 50, 36, 800, INK, true, 620); });
-    y += rows_.length * rh + 44;
-    // the money
-    const same = x.price_cur === x.paid_cur, rest = same ? Math.round((x.price - x.paid) * 100) / 100 : null, moreRow = same && rest > 0;
-    const mh = 96 + 128 + (moreRow ? 92 : 0); box(y, mh, '#E3F1E9', null);
-    put(T.price, si, y + 62, 36, 700, INK); put(cash(x.price, x.price_cur), ei, y + 62, 42, 800, INK, true, 560, true);
-    c.fillStyle = '#BFDDCD'; c.fillRect(M + pad, y + 96, W - 2 * M - 2 * pad, 2);
-    put(T.paid, si, y + 178, 42, 900, G); put(cash(x.paid, x.paid_cur), ei, y + 184, 68, 900, G, true, 560, true);
-    if (moreRow) { c.fillStyle = '#BFDDCD'; c.fillRect(M + pad, y + 224, W - 2 * M - 2 * pad, 2); put(T.rest, si, y + 284, 36, 800, '#C2412D'); put(cash(rest, x.paid_cur), ei, y + 286, 44, 900, '#C2412D', true, 560, true); }
-    y += mh + 54;
-    if (same && rest <= 0 && x.paid > 0) { put('✓ ' + T.full, S, y, 36, 800, G); y += 56; }
+    let y = 224; for (const [k, v] of rows_) { const kw = put(k, S, y + 27, 16, 700, MUT); put(v, E, y + 27, 17.5, 800, INK, 'end', IN - kw - 20); y += 49; rule(y - 1); }
+    // the money, side by side
+    const same = x.price_cur === x.paid_cur, rest = same ? Math.round((x.price - x.paid) * 100) / 100 : null;
+    y += 20; c.beginPath(); c.roundRect(L + 0.5, y + 0.5, IN - 1, 98, 16); c.fillStyle = '#F2F8F4'; c.fill(); c.strokeStyle = '#BFDDCD'; c.lineWidth = 1; c.stroke();
+    const at = (k) => rtl ? R - 20 - k : L + 20 + k, room = IN - 40;
+    put(T.paid, at(0), y + 29, 15, 700, MUT, '', 170); put(cash(x.paid, x.paid_cur), at(0), y + 74, 40, 900, G, '', rest === null ? 200 : 152, true, 0.3);
+    if (rest === null) { put(T.price, at(room), y + 47, 15, 700, MUT, 'end', 150); put(cash(x.price, x.price_cur), at(room), y + 76, 25, 900, INK, 'end', 150, true, 0.3); }
+    else {
+      put(T.price, at(room * 0.59), y + 47, 15, 700, MUT, 'mid', 118); put(cash(x.price, x.price_cur), at(room * 0.59), y + 76, 25, 900, INK, 'mid', 106, true, 0.3);
+      if (rest > 0) { put(T.rest, at(room), y + 47, 15, 700, MUT, 'end', 92); put(cash(rest, x.paid_cur), at(room), y + 76, 25, 900, RED, 'end', 92, true, 0.3); }
+      else if (x.paid > 0) { put('✓', at(room - 44), y + 48, 24, 900, G, 'mid'); put(T.full, at(room - 44), y + 74, 15, 800, G, 'mid', 96); }
+    }
+    y += 99;
     if (x.note) {
-      put(T.note, S, y, 30, 700, MUT); y += 46; c.font = '700 34px Tajawal, "Segoe UI", Tahoma, sans-serif';
-      let line = '', n = 0; const words = x.note.split(/\s+/);
-      for (const w of words) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > W - 2 * M && line) { put(line, S, y, 34, 700, INK, false, W - 2 * M); y += 46; line = w; if (++n === 3) break; } else line = t; }
-      if (n < 3) { put(line, S, y, 34, 700, INK, false, W - 2 * M); y += 46; }
+      y += 30; const kw = put(T.note + ':', S, y, 16, 700, MUT) + 7; font(16, 700);
+      let line = '', k = 0, off = kw; const words = x.note.split(/\s+/), step = (d) => rtl ? S - d : S + d;
+      for (let i = 0; i <= words.length; i++) {
+        const t = i < words.length ? (line ? line + ' ' + words[i] : words[i]) : null; font(16, 700);
+        if (t !== null && (c.measureText(t).width <= IN - off || !line)) { line = t; continue; }
+        const last = k === 3 && t !== null; put(last ? line + ' …' : line, step(off), y, 16, 700, INK, '', IN - off); off = 0; k++; y += 24; line = t === null ? '' : words[i];
+        if (last || t === null) break;
+      }
     }
     // foot
-    c.fillStyle = LINE; c.fillRect(M, H - 190, W - 2 * M, 2); c.textAlign = 'center';
-    const mid = (t, yy, size, w, col, ltr) => { c.font = `${w} ${size}px Tajawal, "Segoe UI", Tahoma, sans-serif`; c.fillStyle = col; c.textAlign = 'center'; c.direction = rtl && !ltr ? 'rtl' : 'ltr'; c.fillText(t, W / 2, yy); };
-    mid(T.thanks, H - 132, 36, 800, INK); mid('amimar.app', H - 86, 32, 800, G, true); mid(T.legal, H - 40, 25, 500, MUT);
-    if (x.void_at) { c.save(); c.translate(W / 2, H / 2 - 60); c.rotate(-0.42); c.globalAlpha = 0.2; c.font = '900 260px Tajawal, sans-serif'; c.textAlign = 'center'; c.direction = rtl ? 'rtl' : 'ltr'; c.fillStyle = '#C2412D'; c.fillText(T.void, 0, 80); c.restore(); }
+    put(T.thanks, S, 787, 16.5, 800, INK, '', IN); put('amimar.app', S, 811, 16, 800, G, '', IN, true); put(T.legal, S, 832, 13.5, 500, MUT, '', IN);
+    if (x.void_at) { c.save(); c.translate((L + R) / 2, H / 2 - 20); c.rotate(-0.42); c.globalAlpha = 0.2; font(lang === 'ar' ? 130 : 84, 900); c.textAlign = 'center'; c.direction = rtl ? 'rtl' : 'ltr'; c.fillStyle = RED; c.fillText(T.void, 0, 36); c.restore(); }
     return cv;
   }
 
