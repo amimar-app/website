@@ -52,6 +52,23 @@ label{display:block;font-weight:800;font-size:12.5px;color:var(--muted);margin:1
 .card h3{margin:0 0 12px;font-size:15.5px;font-weight:900;display:flex;align-items:center;gap:8px}
 .card h3 .lnk{margin-inline-start:auto;font-size:12.5px;color:var(--green);font-weight:800;background:none;border:0;padding:0}
 
+/* a subscriber's receipt */
+.ck{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;cursor:pointer;margin:12px 0 0}.ck input{width:18px;min-height:18px;height:18px;padding:0;accent-color:var(--green);flex:none}
+.nmrow{display:flex;align-items:center;gap:7px}
+.rico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;border:1px solid var(--green);background:var(--soft);color:var(--green);padding:0;position:relative}
+.rico.none{border-style:dashed;border-color:var(--line);background:none;color:var(--muted)}
+.rico em{position:absolute;top:-6px;inset-inline-end:-6px;min-width:16px;height:16px;border-radius:99px;background:var(--green);color:#fff;font:800 10.5px/16px Tajawal,sans-serif;text-align:center;padding:0 3px}
+.rscrim{z-index:30}
+.rbox{position:fixed;inset:0;margin:auto;width:min(560px,100vw);height:min(900px,100dvh);background:var(--card);z-index:31;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px #0006}
+.rb{flex:1;overflow:auto;padding:14px 16px 18px}
+.rlang{display:flex;gap:4px;flex:none}.rlang button{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:32px;padding:0 9px;font-size:12.5px}.rlang .on{background:var(--green);border-color:var(--green);color:#fff}
+.rlist{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.rlist button{border:1px solid var(--line);background:var(--bg);border-radius:99px;min-height:32px;padding:0 12px;font-size:12.5px}.rlist .on{border-color:var(--green);color:var(--green);background:var(--soft)}
+.rimg{display:block;width:100%;max-width:430px;margin:0 auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.ractions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+#rPrint{display:none}
+@media (max-width:600px){.rbox{border-radius:0;height:100dvh}}
+@media print{body.rprint>*{display:none!important}body.rprint{background:#fff;margin:0}body.rprint>#rPrint{display:block!important}#rPrint img{display:block;width:100%;max-height:100vh;object-fit:contain}@page{size:A5;margin:0}}
+
 /* sign in */
 .gate{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .gside{background:#17211C;color:#EAF0EB;padding:48px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
@@ -512,7 +529,7 @@ small.cu{color:var(--green)!important;font-weight:700}
     <div class="tab" id="t-subs">
       <div class="kpis k4">
         <div class="kpi"><span>المشتركون</span><b id="kAll">—</b><small id="kAllSub"></small></div>
-        <div class="kpi"><span>ينتهي خلال 7 أيام</span><b id="kSoon" class="gold">—</b><small>تواصل معهم للتجديد</small></div>
+        <div class="kpi"><span>ينتهي خلال 7 أيام</span><b id="kSoon" class="gold">—</b><small>المشتركون فقط، بلا التجربة المجانية</small></div>
         <div class="kpi"><span>الأرباح</span><b id="kProfit" class="sm green">—</b><small id="kProfitSub"></small></div>
         <div class="kpi"><span>النشاط</span><b id="kAct">—</b><small>يستخدمونه · آخر 30 يوماً</small></div>
       </div>
@@ -654,10 +671,16 @@ small.cu{color:var(--green)!important;font-weight:700}
       </div>
       <div class="f3">
         <div><label for="fCountry">البلد</label><select id="fCountry"></select></div>
+        <div><label for="fPrice">سعر الاشتراك</label><input id="fPrice" class="num-in" data-dec="1" lang="en" dir="ltr" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+        <div><label for="fPriceCur">عملة السعر</label><select id="fPriceCur"><option value="USD">دولار $</option><option value="TRY">ليرة ₺</option><option value="EUR">يورو €</option></select></div>
+      </div>
+      <div class="f3">
+        <div><label for="fNote">ملاحظة على الوصل (اختياري)</label><input id="fNote" type="text" maxlength="200" autocomplete="off"></div>
         <div><label for="fAmount">المبلغ المدفوع</label><input id="fAmount" class="num-in" data-dec="1" lang="en" dir="ltr" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
         <div><label for="fCur">العملة</label><select id="fCur"><option value="TRY">ليرة ₺</option><option value="USD">دولار $</option><option value="EUR">يورو €</option></select></div>
       </div>
       <div class="sum"><span>المبلغ المقترح</span><div id="fSugg">—</div></div>
+      <label class="ck" id="fRcBox"><input type="checkbox" id="fRc" checked> إنشاء وصل اشتراك</label>
       <p class="hint tiny">إذا كان الاشتراك سارياً تُضاف المدة إلى نهايته، والمبلغ المدفوع يُسجَّل في الأرباح.</p>
       <div class="dacts">
         <button class="btn b-green" id="fGo">تفعيل</button>
@@ -707,6 +730,15 @@ small.cu{color:var(--green)!important;font-weight:700}
     <div id="t-pays" class="hide"></div>
   </div>
 </aside>
+<!-- a subscriber's receipts (amimar_mobile_v74.sql) -->
+<div class="scrim rscrim hide" id="rScrim"></div>
+<div class="rbox hide" id="rBox" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="dh"><div class="tx"><b id="rTitle">وصل الاشتراك</b><small id="rWho"></small></div>
+    <div class="rlang" id="rLang" role="group" aria-label="لغة الوصل"><button type="button" data-l="ar">عربي</button><button type="button" data-l="tr">Türkçe</button><button type="button" data-l="en">English</button></div>
+    <button class="x" id="rClose" type="button" aria-label="إغلاق">✕</button></div>
+  <div class="rb" id="rBody"></div>
+</div>
+<div id="rPrint" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -734,6 +766,8 @@ small.cu{color:var(--green)!important;font-weight:700}
   let usage = [], useErr = '', storeRows = [], staffRows = [], staffErr = '';
   // the phone number (and note) the admin saves beside each subscriber, to contact him (v60)
   let contacts = [], contactOk = false, contactOpen = '';
+  // the receipts of the subscriptions given (v74)
+  let receipts = [], rcOk = false;
   try { session = JSON.parse(sessionStorage.getItem('amimar_admin') || 'null'); } catch { session = null; }
 
   const show = (e, text, ok) => { e.textContent = text; e.className = 'msg ' + (ok ? 'ok' : 'err'); };
@@ -903,6 +937,7 @@ small.cu{color:var(--green)!important;font-weight:700}
       try { iconMode = (await rpc('amimar_season_icon')) || 'auto'; iconOk = true; } catch (e) { iconMode = 'auto'; iconOk = false; }
       try { acts = await rpc('amimar_admin_activity') || []; actOk = true; } catch (e) { acts = []; actOk = false; }
       try { contacts = await rpc('amimar_admin_contacts') || []; contactOk = true; } catch (e) { contacts = []; contactOk = false; }
+      try { receipts = await rpc('amimar_admin_receipts') || []; rcOk = true; } catch (e) { receipts = []; rcOk = false; }
       try { staffRows = await rpc('amimar_admin_staff') || []; staffErr = ''; }
       catch (e) { staffRows = []; staffErr = /SQL/.test(e.message) ? 'شغّل ملف SQL v25 في Supabase لتفعيل حسابات الموظفين' : e.message; }
       pays = [...pays].sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)));
@@ -936,7 +971,7 @@ small.cu{color:var(--green)!important;font-weight:700}
   const sumTxt = (ps) => { const t = {}; ps.forEach((p) => { t[p.currency] = (t[p.currency] || 0) + Number(p.amount); }); const e = Object.entries(t); return e.length ? e.map(([c, v]) => money(v, c)).join(' + ') : ''; };
   const paidOf = (r) => sumTxt(paysOf(r.email));
   const live = (r) => r.state === 'active' || r.state === 'trial';
-  const soon = (r) => live(r) && r.ends && r.days_left <= 7;
+  const soon = (r) => r.state === 'active' && r.ends && r.days_left <= 7; // the subscriptions given; a free trial ending is not here (1 Jan 2027)
   const left = (r) => !r.ends ? '' : live(r) ? daysTxt(r.days_left) : 'انتهى';
   const isSelf = (email) => session && low(email) === low(session.email);
 
@@ -1117,7 +1152,7 @@ small.cu{color:var(--green)!important;font-weight:700}
     return tr;
   }
 
-  function renderAll() { drawCloud(); drawProfit(); drawIcon(); drawAct(); drawErrs(); drawLog(); drawGroups(); drawForm(); if (dr) drawDrawer(); if (errOpenNow) drawErrList(); if (logOpenNow) drawLogList(); if (actOpenNow) drawActList(); }
+  function renderAll() { $('fRcBox').classList.toggle('hide', !rcOk); drawCloud(); drawProfit(); drawIcon(); drawAct(); drawErrs(); drawLog(); drawGroups(); drawForm(); if (dr) drawDrawer(); if (errOpenNow) drawErrList(); if (logOpenNow) drawLogList(); if (actOpenNow) drawActList(); }
 
   // ---- the subscribers' table (design أ): filter chips, search, one row each ----
   let flt = 'all';
@@ -1163,7 +1198,9 @@ small.cu{color:var(--green)!important;font-weight:700}
     const tb = el('tbody');
     for (const r of list) {
       const tr = el('tr', low(r.email) === low(sel) ? 'sel' : '');
-      const nm = el('td', 'nm'); nm.append(el('b', r.business ? '' : 'mail', r.business || r.email || '—'));
+      const nm = el('td', 'nm'), nr = el('div', 'nmrow'); nr.append(el('b', r.business ? '' : 'mail', r.business || r.email || '—'));
+      const ri = rcIcon(r); if (ri) nr.append(ri);
+      nm.append(nr);
       if (r.business) nm.append(el('small', 'mail', r.email || ''));
       const bt = BT[r.business_type]; if (bt) nm.append(el('small', '', bt));
       const cl = contactOk ? contactLine(r) : null; if (cl) nm.append(cl);
@@ -1268,7 +1305,7 @@ small.cu{color:var(--green)!important;font-weight:700}
     $('fEmp').value = String((r && r.max_employees) || 0);
     $('fUsers').value = String(staffOf(email)?.seats || 0);
     $('fCountry').value = r ? codeOf(r.country) : '';
-    $('fAmount').value = '';
+    $('fAmount').value = ''; $('fNote').value = ''; $('fRc').checked = true; priceMine = false; $('fPriceCur').value = 'USD';
     $('fMsg').className = 'msg'; resetCancel(); suggest();
   }
   let fFocus = null;
@@ -1661,10 +1698,10 @@ small.cu{color:var(--green)!important;font-weight:700}
   // ---- management log (amimar_mobile_v42.sql) ----
   const ACT = { activate: 'تفعيل اشتراك', activate_days: 'تفعيل بالأيام', add_payment: 'إضافة دفعة', cancel: 'إلغاء اشتراك',
     clear_errors: 'مسح قائمة الأعطال', delete_payment: 'حذف دفعة', free_devices: 'تحرير الأجهزة', mark_warned: 'تعليم بأنه نُبِّه',
-    set_country: 'تغيير البلد', set_profit_since: 'بدء الأرباح من جديد', set_season_icon: 'أيقونة التطبيق', set_seats: 'تغيير عدد المستخدمين', set_password: 'كلمة مرور جديدة لحساب', set_storage: 'تغيير المساحة',
+    set_country: 'تغيير البلد', set_profit_since: 'بدء الأرباح من جديد', set_season_icon: 'أيقونة التطبيق', set_seats: 'تغيير عدد المستخدمين', set_password: 'كلمة مرور جديدة لحساب', add_receipt: 'وصل اشتراك', void_receipt: 'إلغاء وصل', set_storage: 'تغيير المساحة',
     wipe_data: 'مسح بيانات حساب', code_wrong: 'رمز دخول خاطئ', code_locked: 'قفل بعد محاولات خاطئة', code_ok: 'رمز دخول صحيح', login: 'دخول إلى الصفحة' };
   const LKEY = { email: 'الحساب', plan_kind: 'الخطة', months: 'الأشهر', days: 'الأيام', max_employees: 'الموظفون', amount: 'المبلغ',
-    currency: 'العملة', note: 'ملاحظة', id: 'الرقم', code: 'البلد', date: 'التاريخ', seats: 'المستخدمون', kind: 'النوع', mb: 'ميغابايت' };
+    currency: 'العملة', note: 'ملاحظة', id: 'الرقم', code: 'البلد', date: 'التاريخ', seats: 'المستخدمون', kind: 'النوع', mb: 'ميغابايت', receipt: 'رقم الوصل' };
   const BAD = { code_wrong: 1, code_locked: 1, wipe_data: 1 };
   let logOpenNow = true, logFocus = null; // the list lives in its tab (design أ), always drawn
   function drawLog() {
@@ -1809,16 +1846,24 @@ small.cu{color:var(--green)!important;font-weight:700}
 
   // the price: the plan for the chosen time + extra employees (20$ a year for each 10 above 10) + users (20$ a year each),
   // shown as a total and one line per part. A shorter time pays its share (10 days = a third of the month's price).
+  let priceMine = false; // he wrote the price himself
   const PRICE = { 1: [5, 50], 2: [7, 70], 3: [9, 90], 4: [10, 100], 5: [15, 150], 6: [20, 200] };
   const HAS_EMP = { 1: true, 2: true, 3: true, 5: true, 6: true };
   // the chosen time: {months} or {days}
   const period = () => { const v = $('fMonths').value; return v.startsWith('d') ? { months: 0, days: Number(v.slice(1)) } : { months: Number(v), days: 0 }; };
   const r2 = (x) => Math.round(x * 100) / 100;
+  // the same sum as below, as one number (the receipt's price, before he changes it)
+  function priceOf(k, m, d, emp, users) {
+    const pr = PRICE[k], share = m > 0 ? m / 12 : d / 365;
+    const packs = HAS_EMP[k] && emp > 10 ? Math.ceil((emp - 10) / 10) : 0;
+    return r2(r2(m > 0 ? Math.floor(m / 12) * pr[1] + (m % 12) * pr[0] : pr[0] * d / 30) + r2(packs * 20 * share) + r2(users * 20 * share));
+  }
   function suggest() {
     const box = $('fSugg'); box.textContent = '';
     const k = Number($('fPlan').value), { months: m, days: d } = period();
     const emp = Number($('fEmp').value || 0), users = Math.max(0, Math.trunc(Number($('fUsers').value || 0)));
     const pr = PRICE[k]; if (!pr || !(m > 0 || d > 0)) { box.textContent = '—'; return; }
+    if (!priceMine) $('fPrice').value = String(priceOf(k, m, d, emp, users));
     const yearShare = m > 0 ? m / 12 : d / 365;                 // for the yearly prices (users, extra employees)
     const plan = r2(m > 0 ? Math.floor(m / 12) * pr[1] + (m % 12) * pr[0] : pr[0] * d / 30);
     const lines = [[`الباقة: ${$('fPlan').selectedOptions[0].text} · ${$('fMonths').selectedOptions[0].text}`, plan]];
@@ -1835,7 +1880,220 @@ small.cu{color:var(--green)!important;font-weight:700}
     v = inp.dataset.dec ? v.replace(/[\u066B,،]/g, '.').replace(/[^0-9.]/g, '').replace(/^(\d*\.\d{0,2}).*$/, '$1') : v.replace(/[^0-9]/g, '');
     if (v !== inp.value) inp.value = v;
   }));
+  $('fPrice').addEventListener('input', () => { priceMine = $('fPrice').value !== ''; });
+  $('fPriceCur').addEventListener('change', () => { if ($('fPriceCur').value !== 'USD' && !priceMine) { $('fPrice').value = ''; priceMine = true; } else if ($('fPriceCur').value === 'USD' && $('fPrice').value === '') { priceMine = false; suggest(); } });
   ['fPlan', 'fMonths', 'fEmp', 'fUsers'].forEach((id) => { $(id).addEventListener('input', suggest); $(id).addEventListener('change', suggest); });
+
+  const PLANS_TR = {"1": "Sadece giriş-çıkış", "2": "Sadece bordro", "3": "Tam personel yönetimi", "4": "Sadece satış", "5": "Satış ve bordro", "6": "Tümü dahil"};
+  const PLANS_EN = {"1": "Attendance only", "2": "Payroll only", "3": "Full staff management", "4": "Sales only", "5": "Sales and payroll", "6": "All-in-one"};
+
+  // ---- the receipts (amimar_mobile_v74.sql): one for each subscription given, kept, opened from the small icon ----
+  const dayOf = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+  const dateOf = (iso_) => { const [y, m, d] = String(iso_).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d, 12); };
+  function plus(iso_, months, days) {
+    const d = dateOf(iso_);
+    if (days) { d.setDate(d.getDate() + days); return dayOf(d); }
+    const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + months);
+    d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return dayOf(d);
+  }
+  // the day it starts: the one of these days that reaches the end the server gave, or counted back from that end
+  function startOf(ends, months, days, tries) {
+    for (const t of tries) if (t && Math.abs(dateOf(plus(t, months, days)) - dateOf(ends)) <= 864e5) return t;
+    return plus(ends, -months, -days);
+  }
+  const rcOf = (email) => receipts.filter((x) => low(x.email) === low(email));
+  const rcNo = (x) => String(x.no).padStart(4, '0');
+  async function saveReceipt(x) {
+    const r = await rpc('amimar_admin_add_receipt', { p_req: x.req, p_email: x.email, p_name: x.name, p_plan_kind: x.plan_kind, p_months: x.months, p_days: x.days,
+      p_starts: x.starts_on, p_ends: x.ends_on, p_max_employees: x.max_employees, p_seats: x.seats, p_price: x.price, p_price_cur: x.price_cur,
+      p_paid: x.paid, p_paid_cur: x.paid_cur, p_paid_on: x.paid_on, p_note: x.note });
+    const row = Array.isArray(r) ? r[0] : r;
+    receipts = [row, ...receipts.filter((y) => y.id !== row.id)].sort((a, b) => b.no - a.no);
+    return row;
+  }
+  const RICO = 'M6 2h12a1 1 0 0 1 1 1v18.2l-2.3-1.5-2.4 1.5-2.3-1.5-2.3 1.5-2.4-1.5L5 21.2V3a1 1 0 0 1 1-1zm2.5 5v1.6h7V7zm0 4v1.6h7V11zm0 4v1.6h4V15z';
+  function rcIcon(r) {
+    if (!rcOk) return null;
+    const mine = rcOf(r.email);
+    if (r.state !== 'active' && !mine.length) return null;
+    const b = el('button', 'rico' + (mine.length ? '' : ' none')); b.type = 'button';
+    b.title = mine.length ? `وصل الاشتراك (${mine.length})` : 'لا وصل بعد، اضغط لإنشائه'; b.setAttribute('aria-label', b.title + ' · ' + nameOf(r));
+    const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+    g.setAttribute('viewBox', '0 0 24 24'); g.setAttribute('width', '16'); g.setAttribute('height', '16'); p.setAttribute('d', RICO); p.setAttribute('fill', 'currentColor'); p.setAttribute('fill-rule', 'evenodd'); g.append(p); b.append(g);
+    if (mine.length > 1) b.append(el('em', '', String(mine.length)));
+    b.addEventListener('click', () => openReceipts(r.email, mine[0] ? mine[0].id : ''));
+    return b;
+  }
+
+  // the words on the paper, in the customer's language
+  const RT = {
+    ar: { rtl: true, title: 'وصل اشتراك', no: 'رقم الوصل', date: 'التاريخ', to: 'المشترك', details: 'تفاصيل الاشتراك', plan: 'الباقة', time: 'المدة', from: 'من تاريخ', till: 'إلى تاريخ', emp: 'الموظفون', users: 'المستخدمون الإضافيون',
+      nolimit: 'بلا حدّ', price: 'سعر الاشتراك', paid: 'المبلغ المدفوع', rest: 'المتبقي', full: 'مدفوع بالكامل', note: 'ملاحظة', thanks: 'شكراً لثقتك بـ Amimar', legal: 'هذا وصل استلام، وليس فاتورة ضريبية.', void: 'ملغى',
+      plans: PLAN, days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], period: (m, d) => d ? (d <= 10 ? `${d} أيام` : `${d} يوماً`) : monthsTxt(m) },
+    tr: { title: 'Abonelik Makbuzu', no: 'Makbuz no', date: 'Tarih', to: 'Abone', details: 'Abonelik bilgileri', plan: 'Paket', time: 'Süre', from: 'Başlangıç', till: 'Bitiş', emp: 'Çalışan', users: 'Ek kullanıcı',
+      nolimit: 'Sınırsız', price: 'Abonelik ücreti', paid: 'Ödenen tutar', rest: 'Kalan', full: 'Tamamı ödendi', note: 'Not', thanks: "Amimar'a güvendiğiniz için teşekkürler", legal: 'Bu bir tahsilat makbuzudur, vergi faturası değildir.', void: 'İPTAL',
+      plans: PLANS_TR, days: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'], period: (m, d) => d ? `${d} gün` : m % 12 === 0 ? `${m / 12} yıl` : `${m} ay` },
+    en: { title: 'Subscription Receipt', no: 'Receipt no.', date: 'Date', to: 'Subscriber', details: 'Subscription details', plan: 'Plan', time: 'Duration', from: 'From', till: 'To', emp: 'Employees', users: 'Extra users',
+      nolimit: 'Unlimited', price: 'Subscription price', paid: 'Amount paid', rest: 'Remaining', full: 'Paid in full', note: 'Note', thanks: 'Thank you for choosing Amimar', legal: 'This is a payment receipt, not a tax invoice.', void: 'CANCELLED',
+      plans: PLANS_EN, days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], period: (m, d) => d ? `${d} days` : m % 12 === 0 ? (m === 12 ? '1 year' : `${m / 12} years`) : m === 1 ? '1 month' : `${m} months` },
+  };
+  const dmy = (i) => { const [y, m, d] = String(i).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
+  const cash = (n, c) => `${Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${SYM[c] || c}`;
+  let rcLogo = null;
+  const logoReady = () => rcLogo || (rcLogo = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { rcLogo = null; ok(null); }; i.src = '/img/email-logo.png'; }));
+
+  // the paper is drawn once: what is seen is what is saved, printed and sent
+  async function drawReceipt(x, lang) {
+    const T = RT[lang], rtl = !!T.rtl, W = 1240, H = 1748, M = 96, G = '#1E8A5E', INK = '#17211C', MUT = '#6B756E', LINE = '#E2D9C9';
+    try { await Promise.all([500, 700, 800, 900].map((w) => document.fonts.load(`${w} 40px Tajawal`, 'وصل Aş'))); } catch {}
+    const logo = await logoReady(), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.fillStyle = G; c.fillRect(0, 0, W, 18);
+    const S = rtl ? W - M : M, E = rtl ? M : W - M; // where a line starts and where it ends
+    const put = (t, x_, y, size, w, col, end, max, ltr) => {
+      c.font = `${w} ${size}px Tajawal, "Segoe UI", Tahoma, sans-serif`; c.fillStyle = col; c.direction = ltr ? 'ltr' : rtl ? 'rtl' : 'ltr';
+      c.textAlign = (end ? !rtl : rtl) ? 'right' : 'left';
+      let s = String(t); if (max) { let z = size; while (c.measureText(s).width > max && z > size * 0.72) { z -= 1; c.font = `${w} ${z}px Tajawal, "Segoe UI", Tahoma, sans-serif`; } while (s.length > 1 && c.measureText(s + (t === s ? '' : '…')).width > max) s = s.slice(0, -1); if (s !== String(t)) s += '…'; }
+      c.fillText(s, x_, y);
+    };
+    const box = (y, h, fill, stroke) => { c.beginPath(); c.roundRect(M, y, W - 2 * M, h, 22); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke(); } };
+    // head: the logo, the title, the number and the day
+    if (logo) { const w = 400, h = w * logo.height / logo.width; c.drawImage(logo, rtl ? W - M - w : M, 84, w, h); } else put('Amimar', S, 160, 84, 900, G);
+    put(T.title, E, 142, 58, 900, INK, true, 560);
+    put(`${T.no}: ${rcNo(x)}`, E, 196, 32, 700, MUT, true);
+    c.fillStyle = LINE; c.fillRect(M, 240, W - 2 * M, 2);
+    const day = T.days[dateOf(x.paid_on).getDay()];
+    put(T.date, S, 306, 30, 700, MUT); put(`${day}  ${iso(dmy(x.paid_on))}`, S, 356, 42, 800, INK, false, 480);
+    put(T.to, E, 306, 30, 700, MUT, true); put(x.name || x.email, E, 356, 42, 800, INK, true, 520);
+    if (x.name) put(x.email, E, 400, 28, 500, MUT, true, 520, true);
+    // what was given
+    const rows_ = [[T.plan, T.plans[x.plan_kind] || '—'], [T.time, T.period(x.months, x.days)], [T.from, iso(dmy(x.starts_on))], [T.till, iso(dmy(x.ends_on))]];
+    if (HAS_EMP[x.plan_kind]) rows_.push([T.emp, x.max_employees ? String(x.max_employees) : T.nolimit]);
+    if (x.seats) rows_.push([T.users, String(x.seats)]);
+    let y = 466; put(T.details, S, y, 36, 900, G); y += 28;
+    const rh = 76; box(y, rows_.length * rh, '#FCFAF5', LINE);
+    const pad = 36, si = rtl ? S - pad : S + pad, ei = rtl ? E + pad : E - pad;
+    rows_.forEach(([k, v], i) => { const b = y + i * rh; if (i) { c.fillStyle = LINE; c.fillRect(M + pad, b, W - 2 * M - 2 * pad, 2); } put(k, si, b + 50, 34, 700, MUT); put(v, ei, b + 50, 36, 800, INK, true, 620); });
+    y += rows_.length * rh + 44;
+    // the money
+    const same = x.price_cur === x.paid_cur, rest = same ? Math.round((x.price - x.paid) * 100) / 100 : null, moreRow = same && rest > 0;
+    const mh = 96 + 128 + (moreRow ? 92 : 0); box(y, mh, '#E3F1E9', null);
+    put(T.price, si, y + 62, 36, 700, INK); put(cash(x.price, x.price_cur), ei, y + 62, 42, 800, INK, true, 560, true);
+    c.fillStyle = '#BFDDCD'; c.fillRect(M + pad, y + 96, W - 2 * M - 2 * pad, 2);
+    put(T.paid, si, y + 178, 42, 900, G); put(cash(x.paid, x.paid_cur), ei, y + 184, 68, 900, G, true, 560, true);
+    if (moreRow) { c.fillStyle = '#BFDDCD'; c.fillRect(M + pad, y + 224, W - 2 * M - 2 * pad, 2); put(T.rest, si, y + 284, 36, 800, '#C2412D'); put(cash(rest, x.paid_cur), ei, y + 286, 44, 900, '#C2412D', true, 560, true); }
+    y += mh + 54;
+    if (same && rest <= 0 && x.paid > 0) { put('✓ ' + T.full, S, y, 36, 800, G); y += 56; }
+    if (x.note) {
+      put(T.note, S, y, 30, 700, MUT); y += 46; c.font = '700 34px Tajawal, "Segoe UI", Tahoma, sans-serif';
+      let line = '', n = 0; const words = x.note.split(/\s+/);
+      for (const w of words) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > W - 2 * M && line) { put(line, S, y, 34, 700, INK, false, W - 2 * M); y += 46; line = w; if (++n === 3) break; } else line = t; }
+      if (n < 3) { put(line, S, y, 34, 700, INK, false, W - 2 * M); y += 46; }
+    }
+    // foot
+    c.fillStyle = LINE; c.fillRect(M, H - 190, W - 2 * M, 2); c.textAlign = 'center';
+    const mid = (t, yy, size, w, col, ltr) => { c.font = `${w} ${size}px Tajawal, "Segoe UI", Tahoma, sans-serif`; c.fillStyle = col; c.textAlign = 'center'; c.direction = rtl && !ltr ? 'rtl' : 'ltr'; c.fillText(t, W / 2, yy); };
+    mid(T.thanks, H - 132, 36, 800, INK); mid('amimar.app', H - 86, 32, 800, G, true); mid(T.legal, H - 40, 25, 500, MUT);
+    if (x.void_at) { c.save(); c.translate(W / 2, H / 2 - 60); c.rotate(-0.42); c.globalAlpha = 0.2; c.font = '900 260px Tajawal, sans-serif'; c.textAlign = 'center'; c.direction = rtl ? 'rtl' : 'ltr'; c.fillStyle = '#C2412D'; c.fillText(T.void, 0, 80); c.restore(); }
+    return cv;
+  }
+
+  // ---- the window: the receipt, the others of the same subscriber, and what can be done with it ----
+  let rcLang = 'ar', rcNow = null, rcDraft = null, rcSeq = 0, rcFocus = null;
+  try { const l = localStorage.getItem('amimar_admin_rc_lang'); if (RT[l]) rcLang = l; } catch {}
+  function closeReceipts() {
+    if ($('rBox').classList.contains('hide')) return;
+    $('rBox').classList.add('hide'); $('rScrim').classList.add('hide'); rcNow = null; rcDraft = null; rcSeq++;
+    if (!dr && $('fPanel').classList.contains('hide')) document.body.classList.remove('lock');
+    if (rcFocus && document.contains(rcFocus)) try { rcFocus.focus(); } catch {}
+  }
+  function openReceipts(email, id, draft) {
+    if ($('rBox').classList.contains('hide')) rcFocus = document.activeElement;
+    const mine = rcOf(email);
+    rcNow = { email, id: id || '', draft: draft || (mine.length && id ? null : draftFor(email)) }; rcDraft = null;
+    $('rWho').textContent = nameOf(rowOf(email), email);
+    $('rScrim').classList.remove('hide'); $('rBox').classList.remove('hide'); document.body.classList.add('lock'); drawRc(); $('rClose').focus();
+  }
+  // what is already known of him: the last payment and the end of his subscription
+  function draftFor(email) {
+    const r = rowOf(email), p = paysOf(email)[0], today = dayOf(new Date());
+    const plan = (p && p.plan_kind) || (r && PLAN[r.plan_kind] && r.plan_kind) || 6, dm = p && /^(\d+) أيام$/.exec(p.note || '');
+    const months = dm ? 0 : Number((p && p.months) || 12), days = dm ? Number(dm[1]) : 0;
+    const ends = r && r.ends ? String(r.ends).slice(0, 10) : plus(today, months, days), emp = (r && r.max_employees) || 0, seats = staffOf(email)?.seats || 0;
+    return { req: crypto.randomUUID(), email, name: (r && r.business) || '', plan_kind: plan, months, days, starts_on: plus(ends, -months, -days), ends_on: ends, max_employees: emp, seats,
+      price: PRICE[plan] ? priceOf(plan, months, days, emp, seats) : 0, price_cur: 'USD', paid: p ? Number(p.amount) : 0, paid_cur: p ? p.currency : 'USD', paid_on: p ? dayOf(new Date(p.paid_at)) : today, note: '' };
+  }
+  async function drawRc() {
+    const box = $('rBody'), seq = ++rcSeq; if (!rcNow) return;
+    document.querySelectorAll('#rLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === rcLang));
+    $('rLang').classList.toggle('hide', !!rcNow.draft);
+    if (rcNow.draft) { rcForm(box, rcNow.draft); return; }
+    const mine = rcOf(rcNow.email), x = mine.find((y) => y.id === rcNow.id) || mine[0]; if (!x) { closeReceipts(); return; }
+    const cv = await drawReceipt(x, rcLang); if (seq !== rcSeq) return;
+    box.textContent = '';
+    if (mine.length > 1) { const l = el('div', 'rlist'); for (const y of mine) { const b = el('button', y.id === x.id ? 'on' : '', `${rcNo(y)} · ${iso(dmy(y.paid_on))}${y.void_at ? ' · ملغى' : ''}`); b.type = 'button'; b.addEventListener('click', () => { rcNow.id = y.id; drawRc(); }); l.append(b); } box.append(l); }
+    const im = el('img', 'rimg'); im.src = cv.toDataURL('image/png');
+    im.alt = `وصل رقم ${rcNo(x)}، ${nameOf(rowOf(x.email), x.email)}، ${PLAN[x.plan_kind]}، ${monthsTxt(x.months) || x.days + ' يوماً'}، السعر ${cash(x.price, x.price_cur)}، المدفوع ${cash(x.paid, x.paid_cur)}، بتاريخ ${dmy(x.paid_on)}`;
+    box.append(im);
+    const blob = () => new Promise((ok) => cv.toBlob(ok, 'image/png')), file = `Amimar-${rcNo(x)}.png`, a = el('div', 'ractions');
+    a.append(btn('b-green', 'إرسال واتساب', async () => {
+      const c = contactOf(x.email), n = waNum(c && (c.phone || c.own_phone)), b = await blob(), f = new File([b], file, { type: 'image/png' });
+      if (navigator.maxTouchPoints > 0 && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch {} return; } // a phone: its own share list
+      let copied = false; try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); copied = true; } catch {}
+      if (!copied) saveAs(b, file);
+      window.open('https://wa.me/' + n, '_blank', 'noopener');
+      toast((copied ? 'نُسخت صورة الوصل: الصقها في المحادثة (Ctrl+V)' : 'حُفظت صورة الوصل: أرفقها في المحادثة') + (n ? '' : ' · رقمه غير محفوظ، اختر المحادثة'), true);
+    }), btn('b-line', 'حفظ صورة', async () => { saveAs(await blob(), file); }), btn('b-line', 'طباعة / PDF', () => {
+      const p = $('rPrint'), i = new Image(); p.textContent = ''; i.alt = ''; p.append(i);
+      i.onload = () => { document.body.classList.add('rprint'); const t = document.title; document.title = `Amimar-${rcNo(x)}`; window.print(); document.title = t; document.body.classList.remove('rprint'); p.textContent = ''; };
+      i.src = im.src;
+    }), btn('b-line', '＋ وصل آخر', () => { rcNow.draft = draftFor(x.email); drawRc(); }));
+    if (!x.void_at) {
+      let armedV = null; const v = btn('b-red', 'إلغاء الوصل', async () => {
+        if (!armedV) { v.classList.add('sure'); v.textContent = 'اضغط مرة أخرى للتأكيد'; armedV = setTimeout(() => { armedV = null; v.classList.remove('sure'); v.textContent = 'إلغاء الوصل'; }, 5000); return; }
+        clearTimeout(armedV); v.disabled = true;
+        try { await rpc('amimar_admin_void_receipt', { p_id: x.id }); receipts = receipts.map((y) => y.id === x.id ? { ...y, void_at: new Date().toISOString() } : y); toast('أُلغي الوصل، ويبقى محفوظاً', true); if (rcNow) drawRc(); }
+        catch (e) { toast(e.message, false); v.disabled = false; }
+      }); a.append(v);
+    }
+    box.append(a);
+  }
+  function saveAs(b, name) { const u = URL.createObjectURL(b), a = el('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+  // a receipt written by hand: for those subscribed before the receipts, or after a lost answer
+  function rcForm(box, d) {
+    box.textContent = '';
+    box.append(el('p', 'hint', 'هذا الوصل ورقة للمشترك فقط: لا يغيّر اشتراكه ولا يُضاف إلى الأرباح.'));
+    const g = el('div', 'f2'), F = {};
+    const add = (k, label, node, wide) => { const w = el('div'), l = el('label', '', label); node.id = 'rf_' + k; l.htmlFor = node.id; w.append(l, node); if (wide) w.style.gridColumn = '1/-1'; g.append(w); F[k] = node; };
+    const pick = (opts, v) => { const s = el('select'); for (const [a, b] of opts) { const o = el('option', '', b); o.value = a; s.append(o); } if (!opts.some(([a]) => a === String(v))) { const o = el('option', '', RT.ar.period(d.months, d.days)); o.value = String(v); s.append(o); } s.value = String(v); return s; };
+    const txt = (v, dec) => { const i = el('input', dec ? 'num-in' : ''); i.type = 'text'; i.value = v; i.autocomplete = 'off'; if (dec) { i.inputMode = 'decimal'; i.dir = 'ltr'; i.addEventListener('input', () => { const n = i.value.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x6F0)).replace(/[\u066B,،]/g, '.').replace(/[^0-9.]/g, '').replace(/^(\d*\.\d{0,2}).*$/, '$1'); if (n !== i.value) i.value = n; }); } return i; };
+    const dat = (v) => { const i = el('input'); i.type = 'date'; i.value = v; return i; }, curs = [['USD', 'دولار $'], ['TRY', 'ليرة ₺'], ['EUR', 'يورو €']];
+    const nm = txt(d.name); nm.maxLength = 120; add('name', 'اسم المشترك على الوصل', nm, true);
+    add('plan', 'الباقة', pick([6, 4, 5, 3, 2, 1].map((k) => [String(k), PLAN[k]]), d.plan_kind));
+    add('time', 'المدة', pick([['d10', '10 أيام'], ['1', 'شهر'], ['3', '3 أشهر'], ['6', '6 أشهر'], ['12', 'سنة'], ['24', 'سنتان']], d.days ? 'd' + d.days : d.months));
+    add('starts', 'من تاريخ', dat(d.starts_on)); add('ends', 'إلى تاريخ', dat(d.ends_on));
+    add('price', 'سعر الاشتراك', txt(String(d.price), 1)); add('priceCur', 'عملة السعر', pick(curs, d.price_cur));
+    add('paid', 'المبلغ المدفوع', txt(String(d.paid), 1)); add('paidCur', 'عملة المدفوع', pick(curs, d.paid_cur));
+    add('on', 'تاريخ الدفع', dat(d.paid_on)); const nt = txt(d.note); nt.maxLength = 200; add('note', 'ملاحظة (اختياري)', nt);
+    const time = () => { const v = F.time.value; return v[0] === 'd' ? [0, Number(v.slice(1))] : [Number(v), 0]; };
+    const again = () => { const [m, dd] = time(); if (F.starts.value) F.ends.value = plus(F.starts.value, m, dd); if (F.priceCur.value === 'USD') F.price.value = String(priceOf(Number(F.plan.value), m, dd, d.max_employees, d.seats)); };
+    F.time.addEventListener('change', again); F.plan.addEventListener('change', again);
+    F.starts.addEventListener('change', () => { const [m, dd] = time(); if (F.starts.value) F.ends.value = plus(F.starts.value, m, dd); });
+    const msg = el('div', 'msg'), go = btn('b-green', 'حفظ الوصل', async () => {
+      const [m, dd] = time(), x = { ...d, name: F.name.value.trim(), plan_kind: Number(F.plan.value), months: m, days: dd, starts_on: F.starts.value, ends_on: F.ends.value,
+        price: Number(F.price.value || 0), price_cur: F.priceCur.value, paid: Number(F.paid.value || 0), paid_cur: F.paidCur.value, paid_on: F.on.value, note: F.note.value.trim() };
+      if (!x.starts_on || !x.ends_on || !x.paid_on) { show(msg, 'اكتب التواريخ الثلاثة', false); return; }
+      if (x.ends_on < x.starts_on) { show(msg, 'تاريخ النهاية قبل تاريخ البداية', false); return; }
+      if (!(x.price >= 0) || !(x.paid >= 0) || x.price > 9999999 || x.paid > 9999999) { show(msg, 'السعر والمدفوع رقمان صحيحان أو عشريان', false); return; }
+      go.disabled = true;
+      try { const s = await saveReceipt(x); drawSubs(); toast(`حُفظ الوصل رقم ${rcNo(s)} ✓`, true); if (rcNow) { rcNow.id = s.id; rcNow.draft = null; drawRc(); } }
+      catch (e) { show(msg, e.message, false); go.disabled = false; }
+    });
+    const a = el('div', 'ractions'); a.append(go); if (rcOf(d.email).length) a.append(btn('b-line', 'رجوع', () => { rcNow.draft = null; drawRc(); }));
+    box.append(g, msg, a);
+  }
+  $('rClose').addEventListener('click', closeReceipts); $('rScrim').addEventListener('click', closeReceipts);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('rBox').classList.contains('hide')) { e.stopImmediatePropagation(); closeReceipts(); } }, true);
+  document.querySelectorAll('#rLang button').forEach((b) => b.addEventListener('click', () => { rcLang = b.dataset.l; try { localStorage.setItem('amimar_admin_rc_lang', rcLang); } catch {} drawRc(); }));
 
   async function saveUsers(email) {
     const nU = Number($('fUsers').value || 0);
@@ -1857,8 +2115,11 @@ small.cu{color:var(--green)!important;font-weight:700}
     if (!validEmail(email)) { show($('fMsg'), 'اكتب بريد المشترك بشكل صحيح', false); return; }
     if (!Number.isInteger(emp) || emp < 0) { show($('fMsg'), 'عدد الموظفين رقم صحيح، و0 يعني غير محدود', false); return; }
     if ($('fAmount').value && !(Number($('fAmount').value) >= 0)) { show($('fMsg'), 'المبلغ المدفوع رقم صحيح أو عشري', false); return; }
+    const wantRc = rcOk && $('fRc').checked;
+    if (wantRc && !(Number($('fPrice').value || 0) >= 0)) { show($('fMsg'), 'سعر الاشتراك رقم صحيح أو عشري', false); return; }
     $('fGo').disabled = true;
     try {
+      const was = rowOf(email), today = dayOf(new Date()), oldEnd = was && was.ends ? String(was.ends).slice(0, 10) : '';
       const res = await rpc(period().days ? 'amimar_admin_activate_days' : 'amimar_admin_activate', { p_email: email, p_plan_kind: Number($('fPlan').value), p_max_employees: emp, ...(period().days ? { p_days: period().days } : { p_months: period().months }) });
       if (res === 'not_found') show($('fMsg'), 'لا يوجد حساب بهذا البريد. يجب أن يسجّل المشترك في Amimar أولاً', false);
       else {
@@ -1871,10 +2132,20 @@ small.cu{color:var(--green)!important;font-weight:700}
           await rpc('amimar_admin_add_payment', { p_email: email, p_amount: amount, p_currency: $('fCur').value, p_plan_kind: Number($('fPlan').value), p_months: period().months, p_note: period().days ? `${period().days} أيام` : null });
           $('fAmount').value = '';
         }
+        let rc = null;
+        if (wantRc) {
+          const ends = String(res).replace('ok:', '').slice(0, 10), { months, days } = period();
+          rc = { req: crypto.randomUUID(), email, name: (was && was.business) || '', plan_kind: Number($('fPlan').value), months, days, ends_on: ends,
+            starts_on: startOf(ends, months, days, [oldEnd > today ? oldEnd : '', today]), max_employees: emp, seats: want,
+            price: Number($('fPrice').value || 0), price_cur: $('fPriceCur').value, paid: amount > 0 ? amount : 0, paid_cur: $('fCur').value, paid_on: today, note: $('fNote').value.trim() };
+          try { rc = await saveReceipt(rc); $('fNote').value = ''; }
+          catch (e) { note += ' · لم يُحفظ الوصل: ' + e.message; rcDraft = rc; rc = null; }
+        }
         const msg = `تم التفعيل: ${$('fPlan').selectedOptions[0].text} · حتى ${iso(String(res).replace('ok:', ''))}${note}`;
         sel = email; // a new activation becomes the account in the form
         await load();
         show($('fMsg'), msg, !note);
+        if (rc) openReceipts(email, rc.id); else if (rcDraft) openReceipts(email, '', rcDraft);
       }
     } catch (e) { show($('fMsg'), e.message, false); }
     finally { $('fGo').disabled = false; }
